@@ -230,7 +230,7 @@ Adopting repositories carry the same guidance in their own `docs/HELP.md`.
 
 ## Version
 
-Current version: 1.56.0
+Current version: 1.57.0
 
 See `VERSION`.
 

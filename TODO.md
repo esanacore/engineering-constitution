@@ -2,7 +2,8 @@
 
 ## Features
 
-- [ ] Draw a plate for each of the 18 adopters on the fleet bump that carries the drawings standard (ADR-0008); strict-mode adopters need it in the same pull request.
+- [ ] Draw a plate for each adopter on the 1.57.0 fleet bump, which carries the drawings standard (ADR-0008); strict-mode adopters need it in the same pull request.
+- [ ] Take the CI runner pins off two adopters, carried over from the 1.56.0 rollout: move `AI-Process-Engineer`'s e2e job to `webkitgtk-webdriver`, and `MultiplatformTestApp` to a Gradle that runs on current JDKs.
 
 - [x] Session summaries in a searchable session log (ADR-0007): `docs/sessions/` (one file per session, index, template), Required Workflow steps 9–10 (consult) and 27 (write), `scripts/check_session_summaries.sh`, `scripts/find_sessions.sh`, the rule in every agent instruction file, the `Stop` hook, bootstrap, the compliance recommended tier, and `SECURITY.md`'s privacy rules. Follow-ups:
   - [x] Roll the session log across the adopter fleet. Done on the 1.56.0 bump branches (2026-11-14): index and template in all 18; the session-log rule in every Markdown instruction file of the 12 template-shaped adopters, and in `AGENTS.md`/`CLAUDE.md` of the six older-style ones.
