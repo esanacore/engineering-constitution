@@ -35,9 +35,17 @@ fi
 #   titleblock   A linked SVG sheet of the drawing set has no title-block
 #                field for revision, scale, units, date, or sheet number.
 #   detail       The linked SVG sheets, taken together, show no section view,
-#                no parts list (a QTY column), no material note, no tolerance
-#                note, or no projection convention. This is the floor on
-#                detail; the plate and formal figure sheets are not inspected.
+#                no parts list (a QTY or QUANTITY column), no material note,
+#                no tolerance note, or no projection convention. This is the
+#                floor on detail; the plate and formal figure sheets are not
+#                inspected.
+#
+# Which sheets are left alone: the plate is docs/drawings/plate.svg, by that
+# path and no other. A formal figure sheet is one whose file name carries the
+# word "formal" on its own (formal-fig1.svg, pfe-formal-sheet1.svg) or that
+# sits in a directory named formal/. Every other linked SVG is an ordinary
+# sheet, whatever its name contains: mounting-plate.svg and fixture.svg are
+# held to the title-block rule.
 #
 # The judgement half -- whether the figure shows the real system, whether a
 # drawing set is complete enough to build from, whether both are current --
@@ -241,11 +249,22 @@ if [ -n "$cad" ]; then
   # The floor on detail. SVG sheets are text, so the words a complete set must
   # carry can be looked for. Formal figure sheets and the plate are figures
   # only and are skipped. A set linked only as PDF cannot be inspected here.
+  #
+  # The plate is skipped by its path, and a formal figure by the word "formal"
+  # standing alone in its name or as a directory. Matching on a substring would
+  # also skip mounting-plate.svg and fixture.svg, which are ordinary sheets.
   inspected=0
   all_text=""
   for sheet in ${sheets[@]+"${sheets[@]}"}; do
-    case "$(basename "$sheet" | tr 'A-Z' 'a-z')" in
-      *plate*|*formal*|*fig*) continue ;;
+    [ "$dir/$sheet" -ef "$plate" ] && continue
+    lower=$(printf '%s' "$sheet" | tr 'A-Z' 'a-z')
+    stem=${lower##*/}
+    stem=$(printf '%s' "${stem%.svg}" | tr '_. ' '---')
+    case "-$stem-" in
+      *-formal-*) continue ;;
+    esac
+    case "/$lower" in
+      */formal/*) continue ;;
     esac
     inspected=$((inspected + 1))
     body=$(tr 'A-Z' 'a-z' < "$dir/$sheet")
@@ -263,12 +282,23 @@ if [ -n "$cad" ]; then
   done
   if [ "$inspected" -gt 0 ]; then
     missing=""
-    for need in "section:a section view" "qty:a parts list" "material:a material note" "tolerance:a tolerance note" "projection:the projection convention"; do
-      word=${need%%:*}
-      case "$all_text" in
-        *"$word"*) ;;
-        *) missing="$missing ${need#*:};" ;;
-      esac
+    # Each entry is "word[|word...]:what is missing"; any one of the words will do.
+    for need in "section:a section view" "qty|quantity:a parts list" "material:a material note" "tolerance:a tolerance note" "projection:the projection convention"; do
+      words=${need%%:*}
+      found=false
+      while [ -n "$words" ]; do
+        word=${words%%|*}
+        case "$all_text" in
+          *"$word"*) found=true ;;
+        esac
+        case "$words" in
+          *"|"*) words=${words#*|} ;;
+          *) words="" ;;
+        esac
+      done
+      if [ "$found" = "false" ]; then
+        missing="$missing ${need#*:};"
+      fi
     done
     if [ -n "$missing" ]; then
       report detail "the drawing set is missing:${missing%;}"

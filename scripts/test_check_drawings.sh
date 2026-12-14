@@ -206,6 +206,35 @@ out=$("$checker" "$tmp/notitle"); grep -q 'titleblock: formal-fig1.svg' <<< "$ou
 make_floor "$tmp/noparts"
 printf '%s\n' "${asm_sheet//QTY/COUNT}" > "$tmp/noparts/docs/drawings/sheet2.svg"
 expect_finding "$tmp/noparts" "detail: the drawing set is missing: a parts list" "set with no parts list"
+# QUANTITY spelled out is a parts list too.
+make_floor "$tmp/quantity"
+printf '%s\n' "${asm_sheet//QTY/QUANTITY}" > "$tmp/quantity/docs/drawings/sheet2.svg"
+out=$("$checker" --strict "$tmp/quantity") || { echo "$out"; fail "a parts list headed QUANTITY failed --strict"; }
+# An ordinary sheet whose name happens to contain "plate" or "fig" is still a sheet.
+for name in mounting-plate fixture; do
+  make_floor "$tmp/named-$name"
+  cat >> "$tmp/named-$name/docs/drawings/README.md" <<< "- [Another part]($name.svg)"
+  printf '<svg xmlns="http://www.w3.org/2000/svg"><text>SCALE</text><text>SHEET</text></svg>\n' > "$tmp/named-$name/docs/drawings/$name.svg"
+  expect_finding "$tmp/named-$name" "titleblock: $name.svg has no title-block field for: revision units date" "ordinary sheet named $name.svg"
+done
+# With that sheet as the only SVG, the set is still inspected for detail.
+make_repo "$tmp/onlyplate" "" "$good_key
+
+## Drawing set
+
+- [Mounting plate](mounting-plate.svg)"
+mkdir -p "$tmp/onlyplate/hardware"; : > "$tmp/onlyplate/hardware/case.scad"
+printf '<svg xmlns="http://www.w3.org/2000/svg"><text>REVISION</text><text>SCALE</text><text>UNITS</text><text>DATE</text><text>SHEET</text></svg>\n' > "$tmp/onlyplate/docs/drawings/mounting-plate.svg"
+expect_finding "$tmp/onlyplate" "detail: the drawing set is missing: a section view; a parts list; a material note; a tolerance note; the projection convention" "set whose only sheet is mounting-plate.svg"
+# The plate itself and formal figures, by name or by directory, are still left alone.
+make_floor "$tmp/exempt"
+mkdir -p "$tmp/exempt/docs/drawings/formal"
+printf '<svg xmlns="http://www.w3.org/2000/svg"><text>FIG. 2</text></svg>\n' > "$tmp/exempt/docs/drawings/pfe-formal-sheet1.svg"
+printf '<svg xmlns="http://www.w3.org/2000/svg"><text>FIG. 3</text></svg>\n' > "$tmp/exempt/docs/drawings/formal/sheet3.svg"
+cat >> "$tmp/exempt/docs/drawings/README.md" <<< "- [The plate](plate.svg)
+- [Formal sheet 1](pfe-formal-sheet1.svg)
+- [Formal sheet 3](formal/sheet3.svg)"
+out=$("$checker" --strict "$tmp/exempt") || { echo "$out"; fail "the plate or a formal figure sheet was held to the title-block rule"; }
 make_floor "$tmp/thin"
 printf '<svg xmlns="http://www.w3.org/2000/svg"><text>REVISION</text><text>SCALE</text><text>UNITS</text><text>DATE</text><text>SHEET</text></svg>\n' > "$tmp/thin/docs/drawings/sheet1.svg"
 expect_finding "$tmp/thin" "detail: the drawing set is missing: a section view; a material note; a tolerance note; the projection convention" "outline-only sheet"

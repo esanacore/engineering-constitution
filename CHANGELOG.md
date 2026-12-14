@@ -38,8 +38,12 @@ physical component (ADR-0008).
   on the plate; `README.md` points at `docs/drawings/`; and a repository
   holding CAD links a drawing set that exists, whose SVG sheets each carry a
   title block and which together show a section, a parts list, and material,
-  tolerance, and projection notes. Warn by default, `--strict`
-  to enforce. The framework's own CI runs it strictly on this repository and
+  tolerance, and projection notes. The parts list may be headed `QTY` or
+  `QUANTITY`. Only the plate at `docs/drawings/plate.svg` and formal figure
+  sheets (the word `formal` on its own in the file name, or a `formal/`
+  directory) are left out of the sheet checks, so a part sheet named
+  `mounting-plate.svg` or `fixture.svg` is checked like any other. Warn by
+  default, `--strict` to enforce. The framework's own CI runs it strictly on this repository and
   the sample project; the adopter compliance workflow template runs it in
   warn mode wherever `docs/drawings/` exists and the pinned constitution
   ships the script. `scripts/test_check_drawings.sh` (15 cases).

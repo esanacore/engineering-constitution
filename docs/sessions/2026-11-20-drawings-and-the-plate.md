@@ -57,6 +57,16 @@ in this change comes from an adopter.
 - **Key numerals are read only from the table under a `Key` heading**, so a
   numbered sheet list in the same file is not mistaken for reference
   numerals.
+- **Formal figure sheets are told apart by the word `formal`, not by a
+  substring** (the agent's call, from review of the follow-up pull request,
+  2026-12-13): the checker skipped any sheet whose name contained `plate`,
+  `formal`, or `fig`, which also skipped ordinary sheets such as
+  `mounting-plate.svg` and `fixture.svg`. It now skips only
+  `docs/drawings/plate.svg` and sheets with `formal` standing alone in the
+  name or in a `formal/` directory. The convention is written in
+  `DOCUMENTATION.md`, "Formal Figures for a Filing". A parts list headed
+  `QUANTITY` now counts, and the scaffold asks for an SVG per sheet and one
+  PDF, as the floor does.
 
 ## Discoveries
 

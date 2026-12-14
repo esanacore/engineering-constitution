@@ -642,6 +642,12 @@ order, reference numerals at least 0.32 cm tall on lead lines, and sheets
 numbered as n/N in figures larger than the numerals. The plate is not a
 formal figure: it is decorative and says so.
 
+Name a formal figure sheet with the word `formal` standing on its own
+(`formal-fig1.svg`, `widget-formal-sheet1.svg`) or keep the sheets in a
+directory named `formal/`. That is how `check_drawings.sh` tells them from
+the drawing set, since a formal figure has no title block. Every other linked
+SVG sheet is held to the floor, whatever else its name contains.
+
 Formal figures are a head start, not a filing. A registered patent attorney
 or agent prepares and checks what is filed, and the written description and
 claims are what the figures serve.
