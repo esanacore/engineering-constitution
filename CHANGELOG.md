@@ -6,6 +6,8 @@ This project follows semantic versioning.
 
 ## Unreleased
 
+## 1.57.0 - 2026-12-13
+
 Every adopting repository now draws what it is made of. A patent-style plate
 is asked of all adopters, and a dimensioned drawing set of those with a
 physical component (ADR-0008).
@@ -67,6 +69,14 @@ physical component (ADR-0008).
   templates, and `AI_WORKFLOW.md`'s completion checks** carry a rule to keep
   the drawings current. CI holds the instruction files to the new
   `drawings current` anchor.
+
+### Security
+
+- **`cross-spawn` 7.1.2 in the MCP server's lockfile.** It is a transitive
+  dependency of `mcp-server/`. Versions before 7.1.1 allow command and
+  argument injection on Windows (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh,
+  GHSA-w3gc-668g-rf8f). `npm audit` reports 0 after the update. Nothing
+  outside `mcp-server/package-lock.json` changes.
 
 ## 1.56.0 - 2026-11-14
 

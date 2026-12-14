@@ -7,7 +7,7 @@ summary (`docs/sessions/`), `CHANGELOG.md`, or `docs/AGENT_HANDOFF.md`._
 
 ## Last completed
 
-Drawings standard (ADR-0008): a patent-style plate for every adopter and a
-drawing set for those with a physical component. Full record:
-`docs/sessions/2026-11-20-drawings-and-the-plate.md`; next steps in
+Release 1.57.0, carrying the drawings standard (ADR-0008) and the
+`cross-spawn` lockfile update. Full record:
+`docs/sessions/2026-12-13-release-1-57-0.md`; next steps in
 `docs/AGENT_HANDOFF.md`.
