@@ -6,6 +6,12 @@ This project follows semantic versioning.
 
 ## Unreleased
 
+## 1.58.0 - 2026-12-18
+
+A standard for testing by hand what only a person can judge, such as
+software or firmware driving a new device (ADR-0009). Nothing in it can
+change an adopter's CI.
+
 ### Added
 
 - **Guided manual trials (`TESTING.md`, "Guided Manual Trials"; ADR-0009).**

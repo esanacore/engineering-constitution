@@ -1,6 +1,6 @@
 # Eric's Engineering Constitution Framework
 
-Version: 1.57.0
+Version: 1.58.0
 
 ## Purpose
 

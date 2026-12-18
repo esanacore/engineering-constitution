@@ -5,7 +5,8 @@
 - [x] Draw a plate for each adopter on the 1.57.0 fleet bump, which carries the drawings standard (ADR-0008). Done 2026-12-13 for the 18 repositories then on the fleet list and 2026-12-14 for the 12 added to it: each carries a plate, a key, a README pointer, and the drawings rule in their instruction files, merged with the pin.
 - [ ] Finish bringing the fleet up to date. Thirteen repositories that pin the constitution were not on the list for the 1.57.0 bump; 12 were added and bumped on 2026-12-14. Still open: `BrightBox-AI` (an organization's repository, still on 1.56.0, the maintainer's decision); drawing sets for the five adopters that hold CAD and have none (`benchloupe`, `heliorover`, `lightkeeper`, `overwatch`, `string-lights-controller`); and a check that compares the list with the repositories that carry the submodule, which would have caught the gap.
 - [x] Add guided manual trials to the testing standard (ADR-0009): `TESTING.md` "Guided Manual Trials", pointers in `AI_WORKFLOW.md`, `templates/docs/MANUAL_TRIAL.md`. Follow-ups:
-  - [ ] Cut 1.58.0 so adopters can pin it, then bump the fleet.
+  - [x] Cut 1.58.0 so adopters can pin it. Release pull request opened 2026-12-18.
+  - [ ] Bump the fleet to 1.58.0 once it is tagged.
   - [ ] Link `ch9329-cli`'s `scripts/guided_trial.py` from `TESTING.md` as the worked example once it is committed there (it was uncommitted on 2026-12-18).
   - [ ] Decide whether to ship a reusable guide program (steps from a file, marks, saved record) after a second repository has used the pattern. The only example today is a Tk script tied to one tool.
   - [ ] Tell hardware adopters about the standard on the 1.58.0 bump (an open item in each one's `TODO.md`), since no instruction-file rule carries it.

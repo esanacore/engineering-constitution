@@ -121,8 +121,9 @@ The `mcp-server/` directory is a minimal Node.js module using `@modelcontextprot
 
 ## Versioning and recent direction
 
-The current framework version in `README.md` and `CONSTITUTION.md` is `1.57.0`. Recent releases have focused on:
+The current framework version in `README.md` and `CONSTITUTION.md` is `1.58.0`. Recent releases have focused on:
 
+- Guided manual trials (1.58.0, ADR-0009): a repository that drives hardware or firmware should test what only a person can judge with a guide, one step at a time, and keep a record of each step (`TESTING.md`, "Guided Manual Trials").
 - Drawings (1.57.0, ADR-0008): every adopter carries a patent-style plate in `docs/drawings/` with a numbered key, and a repository with a physical component also carries a dimensioned drawing set generated from its CAD; `scripts/check_drawings.sh` checks the mechanical half, and `docs/drawings` is in the recommended compliance tier.
 
 - A generated session-log index (1.56.0): `scripts/build_session_index.sh` writes the table in `docs/sessions/README.md` from the entries, `--check` fails when it is stale, and the adopter compliance workflow runs that check in warn mode. The release also records two ADR-0007 decisions — summaries need no separate approval, and `docs/sessions` stays in the recommended tier — and says in `RELEASES.md` that a new recommended file fails `check_compliance.sh --strict` until an adopter adds it.
