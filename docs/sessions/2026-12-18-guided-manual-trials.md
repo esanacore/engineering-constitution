@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-18
 - **Agent:** Claude Code (Claude Fable 5.2)
-- **Branch / PR:** `docs/guided-manual-trials`, pull request not yet opened
+- **Branch / PR:** `docs/guided-manual-trials`, pull request #123
 - **Topics:** guided manual trial, manual testing, hardware, firmware, simulated device, TESTING.md, MANUAL_TRIAL.md, Next Steps HUMAN step, Done when, traceability evidence, ADR-0009, ch9329-cli
 - **Related:** [ADR-0009](../adr/0009-guided-manual-trials.md), ADR-0005
 
