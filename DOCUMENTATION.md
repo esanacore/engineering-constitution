@@ -796,6 +796,8 @@ The traceability matrix should map, for each requirement ID:
 
 The matrix is a living document: update it in the same change that adds, modifies, or verifies a requirement. A requirement with no verifying test is a coverage gap and should be recorded in the `docs/TEST_PLAN.md` gap log and tracked in `TODO.md` under Testing.
 
+Where only a person can judge a requirement, a confirmed step of a guided manual trial may be cited as evidence: the trial, the step, the date, and whether the device was simulated or real (`TESTING.md`, "Guided Manual Trials").
+
 ### Requirement ID Grammars Must Not Collide
 
 When a repository layers requirement namespaces — for example a product layer (`BB-FR-001`) on top of a system layer (`FR-001`) — the prefixes must be chosen so that one ID can never appear as a substring of another. Otherwise traceability tooling that matches IDs by pattern can satisfy a check for a missing system requirement with an unrelated product requirement that happens to share a number.

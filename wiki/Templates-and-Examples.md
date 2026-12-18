@@ -46,6 +46,10 @@ repository. Notable groups:
 - **Incident postmortems** — `templates/docs/INCIDENT_POSTMORTEM.md`, copied
   per incident into `docs/incidents/`, with corrective actions that become
   `TODO.md` items (`OPERATIONS.md`, "Incident Response").
+- **Manual trials** — `templates/docs/MANUAL_TRIAL.md`, copied per trial into
+  `docs/trials/`: the step list and the report of a guided manual trial, for
+  hardware, firmware, and anything only a person at the device can judge
+  (`TESTING.md`, "Guided Manual Trials"; ADR-0009). Not installed by bootstrap.
 
 A template is a starting point, not a finished document. `check_compliance.sh`
 flags recommended and product-facing docs that still hold copied placeholder

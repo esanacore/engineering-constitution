@@ -7,7 +7,7 @@ summary (`docs/sessions/`), `CHANGELOG.md`, or `docs/AGENT_HANDOFF.md`._
 
 ## Last completed
 
-Release 1.57.0, carrying the drawings standard (ADR-0008) and the
-`cross-spawn` lockfile update. Full record:
-`docs/sessions/2026-12-13-release-1-57-0.md`; next steps in
+Guided manual trials added to the testing standard (ADR-0009), under
+`Unreleased`. Full record:
+`docs/sessions/2026-12-18-guided-manual-trials.md`; next steps in
 `docs/AGENT_HANDOFF.md`.

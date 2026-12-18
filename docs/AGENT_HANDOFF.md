@@ -20,71 +20,54 @@ kept; history lives in `docs/sessions/`, `CHANGELOG.md`, and the commit log):
 
 ## Latest Handoff
 
-### Session: 2026-12-13 (Release 1.57.0 and its fleet bump)
+### Session: 2026-12-18 (Guided manual trials, ADR-0009)
 
-1.57.0 is released: pull request #121 merged, `v1.57.0` tagged on merge
-commit `8eb12f1` and published as Latest, and `release-tag-alignment`
-passed. It carries the drawings standard (ADR-0008) and moves `cross-spawn`
-to 7.1.2 in `mcp-server/package-lock.json`. The fleet bump is done for 30
-repositories: the 18 that were on the fleet list, and 12 more that pin the
-constitution and were added to the list on 2026-12-13 with the maintainer's
-approval. Each is pinned to `8eb12f1`, and each carries a plate, its key, a
-README pointer, and the drawings rule in its instruction files. Summary:
-`docs/sessions/2026-12-13-release-1-57-0.md`.
+`TESTING.md` has a new section, "Guided Manual Trials": how a person tests
+what only a person can judge, such as software or firmware driving a new
+device. It is a "should" for repositories that drive hardware or firmware
+and a suggestion elsewhere. `AI_WORKFLOW.md` points to it from "During Work"
+and from the Next Steps rules, `DOCUMENTATION.md` lets a confirmed trial step
+count as traceability evidence, and `templates/docs/MANUAL_TRIAL.md` holds
+the step list and report. The work is on branch `docs/guided-manual-trials`
+and sits under `Unreleased`. Summary:
+`docs/sessions/2026-12-18-guided-manual-trials.md`.
 
-**Known blockers:** one adopter is not bumped. `BrightBox-AI` belongs to an
-organization, is not on the fleet list, and is still on 1.56.0, so its
-version-gate check fails. Five adopters hold CAD and have no drawing set yet
-(`benchloupe`, `heliorover`, `lightkeeper`, `overwatch`,
-`string-lights-controller`); each says so in its `docs/drawings/README.md`
-and has an open item in its own `TODO.md`. `pretty-fast-ethernet` has a set,
-with one title-block finding on its sheet 6. None of the six passes
-`check_drawings.sh --strict` yet.
+**Known blockers:** none for this change. Adopters pin a release, so they do
+not get the standard until 1.58.0 is cut and the fleet is bumped. Carried
+over from 1.57.0: `BrightBox-AI` is still on 1.56.0, and five adopters that
+hold CAD have no drawing set (`TODO.md`).
 
-**Context hints:** the plates were drawn with a throwaway helper kept outside
-this repository; the framework still ships no plate generator, by the
-maintainer's decision. A formal figure sheet is named with the word `formal`
-on its own or kept in a `formal/` directory (`DOCUMENTATION.md`, "Formal
-Figures for a Filing"); that naming rule was the agent's choice and the
-maintainer may change it. The two bump-tooling gaps found on this rollout are
-in `TODO.md`.
+**Context hints:** the pattern comes from `ch9329-cli`
+(`scripts/guided_trial.py` there, uncommitted on 2026-12-18, so it is not
+linked yet). The maintainer chose the strength of the rule, the template
+without a guide program, and a separate release. The agent chose to add no
+checker and no instruction-file rule; ADR-0009 records both.
 
 ## Next Steps
 
-**Human action required:** steps 1, 2, 3, and 4.
+**Human action required:** steps 1, 2, and 5.
 
-1. [ ] **HUMAN** — Review and merge this handoff pull request.
+1. [ ] **HUMAN** — Approve pushing branch `docs/guided-manual-trials` and
+   opening its pull request.
+   - **Why a human:** the repository is public, and publishing is the
+     maintainer's decision.
+   - **Done when:** the pull request is open, or the push is declined.
+2. [ ] **HUMAN** — Review and merge the pull request.
    - **Why a human:** merging to `main` is the maintainer's decision.
    - **Done when:** the pull request is merged.
-2. [ ] **HUMAN** — Decide whether `BrightBox-AI` is bumped to 1.57.0 and
-   whether it joins the fleet list.
-   - **Why a human:** the repository belongs to an organization, and the
-     list is the maintainer's own file.
-   - **Done when:** the bump is approved or declined, and the list or a
-     stated exclusion reflects it.
-3. [ ] **HUMAN** — Walk the pitch deck (`pitch-deck.html`); approve the
-   voice or list edits, and give a consulting contact for the call to action
-   if you want one.
-   - **Why a human:** personal brand and public contact details are the
-     author's.
-   - **Done when:** the deck is approved as it is, or edits and a contact
-     string are given.
-4. [ ] **HUMAN** — Name the public hardware repository whose drawing set
-   becomes the worked example linked from `DOCUMENTATION.md`, and choose a
-   participant, a bounded request, and a decision owner for the discovery
-   pilot.
-   - **Why a human:** which design is shown publicly, and who takes part in
-     a pilot, are the owner's decisions.
-   - **Done when:** a repository is named, and the pilot has a participant
-     and an owner, or either is declined.
-5. [ ] **AGENT** _(suggestion)_ — Fix the two bump-tooling gaps: manifest
-   regeneration in `bump_adopters.sh`, and a tested rule-insertion helper
-   (`TODO.md`).
-6. [ ] **AGENT** _(suggestion)_ — Hand-merge the session-log and drawings
-   rules into adopters' `.aider.conf.yml` and `.continue/config.json`, and
-   bring the six older-style adopters' instruction files up to the current
-   templates (`TODO.md`).
-7. [ ] **AGENT** _(suggestion)_ — Take the runner pins off
-   `AI-Process-Engineer` and `MultiplatformTestApp` (`TODO.md`).
+3. [ ] **AGENT** — Cut release 1.58.0 in its own pull request
+   _(blocked by step 2)_.
+4. [ ] **AGENT** — Bump the fleet to 1.58.0, and add an open item about
+   guided trials to each hardware adopter's `TODO.md`
+   _(blocked by step 3)_.
+5. [ ] **HUMAN** — Commit `scripts/guided_trial.py` in `ch9329-cli`, so the
+   standard can link to it as the worked example.
+   - **Why a human:** the owner approves every commit in that repository.
+   - **Done when:** the script is on that repository's `main`.
+6. [ ] **AGENT** — Link the worked example from `TESTING.md`
+   _(blocked by step 5)_.
+7. [ ] **AGENT** _(suggestion)_ — Fix the two bump-tooling gaps before the
+   1.58.0 fleet bump: manifest regeneration in `bump_adopters.sh`, and a
+   tested rule-insertion helper (`TODO.md`).
 8. [ ] **AUTOMATED** — `tests.yml` runs the suite and the self-governance
    checks on the pull request.

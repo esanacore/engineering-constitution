@@ -68,6 +68,72 @@ obviously invalid and gitignored when it is not. See `SECURITY.md`'s "Data
 Classification" for the levels this rule protects and the secrets sweep for
 the credential-shaped subset it can catch mechanically.
 
+## Guided Manual Trials
+
+Some behavior only a person can judge: a new board on the bench, a window
+that takes over the keyboard, a motor that should turn the right way. An
+automated test cannot stand in for that person, and an unguided trial gives
+little back. Three things go wrong without a guide:
+
+- The agent runs the program and reads its output. The person uses the
+  device, sees nothing, and cannot tell whether anything worked.
+- A flat checklist ("type, click, drag, scroll") leaves no record of which
+  output belongs to which item, or whether an item was tried at all.
+- "All looks good" hides real findings, and false alarms too.
+
+A repository that drives hardware or firmware should run such a trial as a
+**guided manual trial**. So should any repository for a feature that only a
+person at the device or the screen can judge. Elsewhere it is a suggestion.
+It adds to automated tests and never replaces one: whatever a test can check
+is still checked by a test.
+
+The trial has these parts:
+
+- **Simulated device first.** Run the steps against a simulated device, so
+  that nothing can reach real hardware, and say so on screen. Then run the
+  same steps, with the same numbers, against the real device.
+- **A guide beside the thing under test.** A small window or terminal that
+  stays in view and shows one step at a time: what to do, and what the tester
+  should see.
+- **The thing under test runs as its own program**, apart from the guide, so
+  that focus and input behave as they do in real use.
+- **Live feedback.** As the tester acts, the guide shows what would be sent
+  to the device, the program's own status, and the raw events the system
+  reported. Raw events are what tell a real fault from a false alarm.
+- **A mark and a note for every step.** Pass, Fail, or Skip, with free text.
+  The tester can go back to redo a step, and can start from a named step to
+  run again only what is open.
+- **A record kept with the step it belongs to.** A timestamped event log and
+  a results file, saved in a git-ignored folder (for example
+  `private/trials/`). The record can hold serial numbers, device paths, host
+  names, and keys the tester typed, so it is never committed and never pasted
+  whole into a document (`SECURITY.md`, "Data Classification").
+- **The agent checks the record against each Pass.** A mark is the tester's
+  opinion; the record is the evidence. A step marked Pass whose record does
+  not show the action is still open. Say so; do not count it.
+- **Results are written down as confirmed or still open.** Confirmed results
+  go to the repository's findings or test documentation, in a few plain
+  lines. Each open step goes to `TODO.md` under Testing, naming the trial and
+  the step to run again.
+
+How it ties to the other standards:
+
+- **Requirements.** A confirmed step may be cited as evidence in
+  `docs/REQUIREMENTS_TRACEABILITY.md`, next to any automated test: the trial,
+  the step, the date, and whether the device was simulated or real. A step on
+  a simulated device does not verify a requirement about the real one.
+- **Gaps.** Behavior that only a manual trial covers stays in the
+  `docs/TEST_PLAN.md` gap log, marked as covered by hand, with the trial
+  named. Automate it when a way is found.
+- **Next Steps.** A `HUMAN` step that asks a person to test names the trial
+  and how to start it. Its **Done when** is a saved record with every step
+  marked, not "it works" (`AI_WORKFLOW.md`, "Next Steps Procedure").
+
+`templates/docs/MANUAL_TRIAL.md` is a starting point for the step list and
+the report. The framework does not ship a guide program: the guide depends on
+the device and the toolkit, so each repository writes its own, and keeps it
+small (`docs/adr/0009-guided-manual-trials.md`).
+
 ## Governance Tooling Must Be Tested
 
 The optional product discovery checker has negative regression cases for stale

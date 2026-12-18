@@ -100,7 +100,7 @@ workflow), and `INTEGRATION.md` (adopting it in a project). The roadmap is
 - `CONSTITUTION.md`: Authoritative engineering principles.
 - `AI_WORKFLOW.md`: Step-by-step AI agent workflow.
 - `INTEGRATION.md`: Submodule workflow, agent reading order, **how to use the constitution in your IDE (Visual Studio, VS Code, JetBrains)**, project-specific overrides, and VERSION update strategy.
-- `TESTING.md`: Testing expectations and reporting standards.
+- `TESTING.md`: Testing expectations and reporting standards, including guided manual trials for hardware, firmware, and anything only a person at the device can judge.
 - `DOCUMENTATION.md`: Documentation requirements and checklists.
 - `SECURITY.md`: Security review standards.
 - `OPERATIONS.md`: Operations and infrastructure standards.
@@ -118,6 +118,7 @@ workflow), and `INTEGRATION.md` (adopting it in a project). The roadmap is
 - `templates/docs/OTS_SOFTWARE.md`: OTS software inventory template (FDA OTS / IEC 62304 SOUP-informed third-party dependency register).
 - `templates/wiki/Home.md`: Wiki landing-page scaffold installed into every adopter as the required `wiki/Home.md` (see `docs/adr/0001-wiki-subsystem.md`).
 - `templates/docs/INCIDENT_POSTMORTEM.md`: Blameless postmortem template, copied per incident into `docs/incidents/`.
+- `templates/docs/MANUAL_TRIAL.md`: Step list and report for a guided manual trial, copied per trial into `docs/trials/` by repositories that need one (see `TESTING.md` "Guided Manual Trials" and `docs/adr/0009-guided-manual-trials.md`).
 - `templates/.github/pull_request_template.md` and `templates/.github/CODEOWNERS`: Installed by bootstrap so every pull request carries the Completion Checklist and the trivial-change declaration, and code ownership is a host-enforced setting rather than a memory.
 - `templates/demo.html`: Single-file demo-page scaffold installed into every adopter; product-facing repositories fill it in and publish it (see `DOCUMENTATION.md` "Demo Page" and `docs/adr/0002-demo-page-requirement.md`).
 - `templates/docs/drawings/`: The plate scaffold (`plate.svg`: paper, hand-drawn line filter, and a starting figure to replace) and its key (`README.md`), installed into every adopter. Every repository draws its parts as a patent-style plate; a repository with a physical component also links a drawing set generated from its CAD (see `DOCUMENTATION.md` "Drawings" and `docs/adr/0008-drawings-and-the-plate.md`).

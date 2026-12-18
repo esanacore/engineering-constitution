@@ -38,7 +38,7 @@ This page is a map; the source files are authoritative.
 | Document | Covers |
 | --- | --- |
 | `AI_WORKFLOW.md` | The required step-by-step workflow for AI-assisted changes, and the proportionate fast path for trivial ones (ADR-0004). |
-| `TESTING.md` | Test pyramid, coverage, and CI enforcement expectations. |
+| `TESTING.md` | Test pyramid, coverage, guided manual trials, and CI enforcement expectations. |
 | `DOCUMENTATION.md` | Required/encouraged documents, README expectations (per-platform instructions, progressive disclosure), requirements traceability, ADRs, the wiki, the demo page, and the definition of "product-facing". |
 | `SECURITY.md` | Security review expectations, the secrets sweep, untrusted content reaching AI agents (prompt injection), the agent deny list, CI/CD supply chain (SHA-pinned actions), and data classification. |
 | `ARCHITECTURE.md` | SOLID, the Dependency Rule and how it is enforced, design patterns, and visual architecture. |
