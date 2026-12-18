@@ -105,6 +105,7 @@ Agents should:
 - Add or update tests for behavioral changes, across as many of unit/integration/e2e/regression as genuinely apply — CI's `constitution-tests.yml` workflow runs whatever is declared, but only what's declared.
 - Update documentation as part of the implementation, including README.md's current-features list and its per-platform setup/run/test instructions (see DOCUMENTATION.md's "README Expectations") — CI's `constitution-doc-freshness.yml` workflow is a blunt tripwire for this, not a substitute for actually doing it.
 - Record discovered work in TODO.md.
+- When a person has to try the work at a device or a screen, give them a guided manual trial rather than a bare checklist, and check its saved record afterwards (TESTING.md, "Guided Manual Trials").
 - When adding, removing, or upgrading a third-party dependency, update `docs/OTS_SOFTWARE.md` in the same change — CI's `constitution-ots.yml` workflow flags manifests that drift from the inventory, but it can only verify a row exists, not that the risk assessment is honest.
 - When adding or changing an environment variable in a manifest (e.g. `.env.example`, `docker-compose.yml`), update `docs/ENV_VARS.md` in the same change — CI's `constitution-env.yml` workflow flags undocumented variables.
 - Never commit or push a real secret, credential, or credential-shaped file — sweep with `constitution/scripts/check_secrets.sh` before pushing (see SECURITY.md's "Secrets Sweep"); CI's `constitution-secrets.yml` workflow is the backstop, not the reason to skip the local sweep.
@@ -302,6 +303,12 @@ The rules:
   numbered **Procedure**. Physical setup, credentials and secrets, payments,
   legal or licensing choices, UI-only settings, approvals, merges, and
   product decisions are always `HUMAN`.
+- **A human step that tests something is a guided trial where one fits.**
+  When the step asks a person to try software against a device, or to judge
+  a feature only a person can judge, it names the guided manual trial to run
+  and how to start it, and its **Done when** is a saved record with every
+  step marked Pass, Fail, or Skip (`TESTING.md`, "Guided Manual Trials").
+  The agent then checks that record before it calls anything confirmed.
 - **Dependencies are explicit**: `_(blocked by step N)_` on a step that
   cannot start until another finishes.
 - **Never empty.** If nothing is required, the procedure still offers at

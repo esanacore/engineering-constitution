@@ -6,6 +6,25 @@ This project follows semantic versioning.
 
 ## Unreleased
 
+### Added
+
+- **Guided manual trials (`TESTING.md`, "Guided Manual Trials"; ADR-0009).**
+  A repository that drives hardware or firmware should test what only a
+  person can judge with a guide: a simulated device first and then the real
+  one with the same steps, one step at a time beside the thing under test,
+  live feedback with raw events, Pass, Fail, or Skip with a note, and a
+  saved record for each step in a git-ignored folder. The agent checks the
+  record against each Pass, and results are written as confirmed or still
+  open. Elsewhere it is a suggestion. No checker, and no change to any
+  adopter's CI.
+- **`templates/docs/MANUAL_TRIAL.md`.** The step list and the report for one
+  trial. Bootstrap does not install it; copy it where it is needed.
+- **Next Steps procedure (`AI_WORKFLOW.md`).** A `HUMAN` step that asks a
+  person to test names the trial to run, and its "Done when" is a saved
+  record with every step marked.
+- **Requirements traceability (`DOCUMENTATION.md`).** A confirmed trial step
+  may be cited as evidence, with the device named as simulated or real.
+
 ## 1.57.0 - 2026-12-13
 
 Every adopting repository now draws what it is made of. A patent-style plate
