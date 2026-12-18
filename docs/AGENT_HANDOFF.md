@@ -20,41 +20,42 @@ kept; history lives in `docs/sessions/`, `CHANGELOG.md`, and the commit log):
 
 ## Latest Handoff
 
-### Session: 2026-12-18 (Guided manual trials, ADR-0009)
+### Session: 2026-12-18 (Guided manual trials, ADR-0009, and release 1.58.0)
 
-`TESTING.md` has a new section, "Guided Manual Trials": how a person tests
-what only a person can judge, such as software or firmware driving a new
-device. It is a "should" for repositories that drive hardware or firmware
-and a suggestion elsewhere. `AI_WORKFLOW.md` points to it from "During Work"
-and from the Next Steps rules, `DOCUMENTATION.md` lets a confirmed trial step
-count as traceability evidence, and `templates/docs/MANUAL_TRIAL.md` holds
-the step list and report. The work is pull request #123 (branch `docs/guided-manual-trials`)
-and sits under `Unreleased`. Summary:
+Pull request #123 merged the guided manual trial standard (`TESTING.md`,
+"Guided Manual Trials"; ADR-0009). The release pull request on branch
+`release/v1.58.0` bumps every version reference to 1.58.0 and dates the
+CHANGELOG section. The release is MINOR: a new standard and template, no
+checker, and nothing that can change an adopter's CI. Summary:
 `docs/sessions/2026-12-18-guided-manual-trials.md`.
 
-**Known blockers:** none for this change. Adopters pin a release, so they do
-not get the standard until 1.58.0 is cut and the fleet is bumped. Carried
-over from 1.57.0: `BrightBox-AI` is still on 1.56.0, and five adopters that
-hold CAD have no drawing set (`TODO.md`).
+**Known blockers:** the release is not tagged or published until the pull
+request merges. Carried over from 1.57.0: `BrightBox-AI` is still on 1.56.0,
+and five adopters that hold CAD have no drawing set (`TODO.md`).
 
-**Context hints:** the pattern comes from `ch9329-cli`
-(`scripts/guided_trial.py` there, uncommitted on 2026-12-18, so it is not
-linked yet). The maintainer chose the strength of the rule, the template
-without a guide program, and a separate release. The agent chose to add no
-checker and no instruction-file rule; ADR-0009 records both.
+**Context hints:** tag the merge commit by its SHA, not by name, and check
+it with `git show v1.58.0^{commit}:VERSION` (`docs/MEMORY.md`). The fleet
+list is `~/.config/engineering-constitution/adopters.txt`. The worked
+example, `scripts/guided_trial.py` in `ch9329-cli`, was uncommitted on
+2026-12-18, so `TESTING.md` does not link to it yet.
 
 ## Next Steps
 
-**Human action required:** steps 1 and 4.
+**Human action required:** steps 1, 2, and 4.
 
-1. [ ] **HUMAN** — Review and merge pull request #123.
+1. [ ] **HUMAN** — Review and merge the 1.58.0 release pull request.
    - **Why a human:** merging to `main` is the maintainer's decision.
    - **Done when:** the pull request is merged.
-2. [ ] **AGENT** — Cut release 1.58.0 in its own pull request
+2. [ ] **HUMAN** — Say whether the agent tags `v1.58.0` on the merge commit
+   and publishes the GitHub Release, or do it yourself
    _(blocked by step 1)_.
-3. [ ] **AGENT** — Bump the fleet to 1.58.0, and add an open item about
-   guided trials to each hardware adopter's `TODO.md`
-   _(blocked by step 2)_.
+   - **Why a human:** a tag and a published release cannot be taken back
+     cleanly, so the maintainer approves them.
+   - **Done when:** `gh release list` shows v1.58.0 as Latest and
+     `release-tag-alignment` passes.
+3. [ ] **AGENT** — Bump the fleet to 1.58.0 with `bump_adopters.sh`, and
+   add an open item about guided trials to each hardware adopter's
+   `TODO.md` _(blocked by step 2)_.
 4. [ ] **HUMAN** — Commit `scripts/guided_trial.py` in `ch9329-cli`, so the
    standard can link to it as the worked example.
    - **Why a human:** the owner approves every commit in that repository.
@@ -62,7 +63,8 @@ checker and no instruction-file rule; ADR-0009 records both.
 5. [ ] **AGENT** — Link the worked example from `TESTING.md`
    _(blocked by step 4)_.
 6. [ ] **AGENT** _(suggestion)_ — Fix the two bump-tooling gaps before the
-   1.58.0 fleet bump: manifest regeneration in `bump_adopters.sh`, and a
-   tested rule-insertion helper (`TODO.md`).
+   fleet bump: manifest regeneration in `bump_adopters.sh`, and a tested
+   rule-insertion helper (`TODO.md`).
 7. [ ] **AUTOMATED** — `tests.yml` runs the suite and the self-governance
-   checks on the pull request.
+   checks on the pull request; `release-tag-alignment` runs when the tag
+   lands.

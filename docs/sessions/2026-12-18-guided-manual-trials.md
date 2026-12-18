@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-18
 - **Agent:** Claude Code (Claude Fable 5.2)
-- **Branch / PR:** `docs/guided-manual-trials`, pull request #123
-- **Topics:** guided manual trial, manual testing, hardware, firmware, simulated device, TESTING.md, MANUAL_TRIAL.md, Next Steps HUMAN step, Done when, traceability evidence, ADR-0009, ch9329-cli
+- **Branch / PR:** `docs/guided-manual-trials`, pull request #123; then `release/v1.58.0`
+- **Topics:** guided manual trial, manual testing, hardware, firmware, simulated device, TESTING.md, MANUAL_TRIAL.md, release, 1.58.0, Next Steps HUMAN step, Done when, traceability evidence, ADR-0009, ch9329-cli
 - **Related:** [ADR-0009](../adr/0009-guided-manual-trials.md), ADR-0005
 
 ## Request
@@ -62,8 +62,9 @@ and that adopters need a release to get it.
   `templates/docs/MANUAL_TRIAL.md`, ADR-0009, and entries in `README.md`,
   the wiki, `CHANGELOG.md`, and `TODO.md`.
 - No script changed, so no test was added. The full suite was run.
-- Left out: a release, a guide program, a checker, and a link to the worked
-  example.
+- Pull request #123 was merged the same day. A second pull request, on
+  branch `release/v1.58.0`, bumps every version reference to 1.58.0.
+- Left out: a guide program, a checker, and a link to the worked example.
 
 ## Open Questions
 
