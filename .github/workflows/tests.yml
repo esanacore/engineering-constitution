@@ -28,6 +28,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      # test_mcp_resources.sh starts the server to prove it serves only the
+      # private notes it lists; without its packages that case is skipped.
+      - name: Install the MCP server's locked packages
+        run: npm ci --prefix mcp-server --ignore-scripts --no-audit --no-fund
+
       - name: Run the declared full suite (docs/TEST_PLAN.md)
         shell: bash
         run: bash scripts/run_declared_tests.sh --strict .
