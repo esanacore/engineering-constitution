@@ -63,6 +63,9 @@ Version references:
   checker finding a human can act on. CONSTITUTION_VERSION is exempt from that
   narrowing: it is a declaration that must equal the pin, not prose about one.
 
+  Some repositories keep files derived from the rewritten ones, such as a
+  manifest of checksums. See "regenerate" under --repos below.
+
   docs/AGENT_HANDOFF.md is excluded, in both scripts, because it is a log of
   past sessions: rewriting "Last Session -- 2026-08-27: Constitution 1.46.0"
   or "Branch: chore/constitution-1.46.0" would falsify a handoff record and
@@ -74,7 +77,20 @@ Required:
   --sha <commit>          The constitution commit to pin (the release commit
                           or the tag name). Must exist in the constitution
                           checkout named by --constitution.
-  --repos <file>          File listing adopter clone URLs.
+  --repos <file>          File listing adopter clone URLs, one per line. A
+                          line may end in "regenerate: <command>":
+
+                            https://github.com/o/r regenerate: make manifest
+
+                          The command runs with bash in the root of the clone,
+                          after the pin and the version references are staged
+                          and before the commit. The tracked files it changes
+                          join the bump commit; new files are named and left
+                          out. If it fails, the repository is reported FAILED
+                          and not pushed. It runs code from that repository
+                          with your own access, also under --dry-run, so list
+                          only commands you trust. A command is only ever read
+                          from this file, never from an adopter.
 
 Options:
   --constitution <path>   Constitution checkout used to resolve the commit
@@ -94,7 +110,8 @@ Per-repository outcomes:
   ALREADY_PINNED   gitlink already equals the target commit
   BRANCH_EXISTS    the bump branch is already on the remote
   NOT_ADOPTER      no `constitution` submodule in .gitmodules
-  FAILED           clone, commit, or push error (details above the summary)
+  FAILED           clone, regenerate, commit, or push error (details above
+                   the summary)
 USAGE
 }
 
@@ -245,10 +262,20 @@ rewrite_version_references() {
 while IFS= read -r url || [ -n "$url" ]; do
   url=$(printf '%s' "$url" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')
   case "$url" in ''|'#'*) continue ;; esac
+  regenerate=""; has_regenerate=false
+  case "$url" in
+    *[[:space:]]regenerate:*)
+      has_regenerate=true
+      regenerate=$(printf '%s' "${url#*[[:space:]]regenerate:}" | sed -E 's/^[[:space:]]+//')
+      url=$(printf '%s' "${url%%[[:space:]]regenerate:*}" | sed -E 's/[[:space:]]+$//') ;;
+  esac
   name=$(basename "${url%/}")
   name=${name%.git}
   dest="$workdir/$name"
   echo "== $name ($url)"
+  if [ "$has_regenerate" = "true" ] && [ -z "$regenerate" ]; then
+    record FAILED "$name: \"regenerate:\" names no command"; failed=$((failed + 1)); continue
+  fi
 
   rm -rf "$dest"
   if ! git clone -q "$url" "$dest" </dev/null 2>"$workdir/$name.clone.log"; then
@@ -302,6 +329,33 @@ while IFS= read -r url || [ -n "$url" ]; do
     fi
   fi
 
+  # Refresh files the adopter derives from the ones just rewritten. Runs after
+  # staging, because a generator may read the index rather than the work tree.
+  regenerated=""
+  if [ -n "$regenerate" ]; then
+    echo "     run  $regenerate"
+    if ! (cd "$dest" && bash -c "$regenerate") </dev/null >"$workdir/$name.regenerate.log" 2>&1; then
+      sed 's/^/     /' "$workdir/$name.regenerate.log"
+      record FAILED "$name: regenerate command failed"; failed=$((failed + 1)); continue
+    fi
+    regenerated=$(git -C "$dest" diff --name-only -- . ':(exclude)constitution')
+    # Tracked files only: a stray cache directory must not reach the commit.
+    if ! git -C "$dest" add -u -- . ':(exclude)constitution'; then
+      record FAILED "$name: could not stage the regenerated files"; failed=$((failed + 1)); continue
+    fi
+    while IFS= read -r line; do [ -n "$line" ] && echo "     gen  $line"; done <<< "$regenerated"
+    untracked=$(git -C "$dest" ls-files --others --exclude-standard)
+    if [ -n "$untracked" ]; then
+      record NOTE "$name: new files left out of the commit: $(printf '%s' "$untracked" | tr '\n' ' ')"
+    fi
+    if [ "$(git -C "$dest" ls-files -s constitution | awk '{print $2}')" != "$full_sha" ]; then
+      record FAILED "$name: regenerate command moved the constitution pin"; failed=$((failed + 1)); continue
+    fi
+    if [ -n "$regenerated" ]; then
+      rewrite_note="$rewrite_note (+$(printf '%s\n' "$regenerated" | grep -c .) regenerated file(s))"
+    fi
+  fi
+
   commit_body="Pin constitution/ to $full_sha (v$version). Previously $current."
   if [ -n "$rewrites" ]; then
     commit_body="$commit_body
@@ -310,6 +364,13 @@ Adopter-side version references updated to match the new pin, so
 check_version_alignment.sh does not fail on a stale mention:
 
 $(printf '%s\n' "$rewrites" | sed 's/^/  /')"
+  fi
+  if [ -n "$regenerated" ]; then
+    commit_body="$commit_body
+
+Regenerated with \`$regenerate\`:
+
+$(printf '%s\n' "$regenerated" | sed 's/^/  /')"
   fi
 
   if ! git -C "$dest" -c user.name="${GIT_AUTHOR_NAME:-constitution-bump}" -c user.email="${GIT_AUTHOR_EMAIL:-constitution-bump@users.noreply.github.com}" \

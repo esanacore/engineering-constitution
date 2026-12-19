@@ -10,6 +10,14 @@ This project follows semantic versioning.
 
 - `TESTING.md`, "Guided Manual Trials", links to a worked example: the guide
   script in `ch9329-cli`.
+- **`scripts/add_instruction_rule.sh`.** Adds one rule to every agent
+  instruction file of a repository, after a whole list item and in that
+  list's own style (bullets, numbers, labels). Files it cannot place the rule
+  in are named and left unchanged, and the exit status is 1. `--dry-run` writes nothing.
+- **`scripts/bump_adopters.sh` can refresh derived files.** A line in the
+  repository list may end in `regenerate: <command>`. The command runs in the
+  clone before the commit, so a manifest of checksums moves with the version
+  references. Lists without it work as before.
 
 ## 1.58.0 - 2026-12-18
 

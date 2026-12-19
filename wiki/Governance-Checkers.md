@@ -58,6 +58,7 @@ the pull request UI rather than only in the job log.
 | `check_skills.sh` | Every `skills/*/SKILL.md` has front matter whose `name` matches its directory, a description, an H1 body, and references only scripts that exist. |
 | `run_all_tests.sh` | The framework's own "Full suite": runs every `scripts/test_*.sh` and names each failing suite; run by `.github/workflows/tests.yml`. |
 | `bump_adopters.sh` | Not a checker but a release step: re-pins every adopter's `constitution/` submodule to a release commit, one branch and pull request per repository, idempotently. See `RELEASES.md`, "Cutting a Release", step 9. |
+| `add_instruction_rule.sh` | Not a checker but a rollout helper: adds one rule to every agent instruction file of a repository, after a whole list item and in that list's style. Files it cannot place the rule in are reported as `MANUAL` and left unchanged. |
 | `measure_instruction_weight.sh` | Reports the token weight of the agent required-reading order — bytes, words, and estimated tokens per document and in total, with an advisory `HEAVY` flag. Scoped bullets (`TODO.md` open items; `CHANGELOG.md` Unreleased + latest release) are measured as instructed and conditional bullets ("when the task touches …", "read on demand") as on demand, with the whole-file figure alongside and both totals at the end. A meter, not a gate: it fails only when the reading list names a file that does not exist. |
 
 ## Shared libraries (`scripts/lib/`)
@@ -71,6 +72,7 @@ stay non-executable and are not checkers in their own right:
 | `bootstrap_readme.sh`, `bootstrap_migrate.sh`, `bootstrap_report.sh`, `bootstrap_dependabot.sh` | `bootstrap.sh` | badge injection; seeding `TODO.md`/`CHANGELOG.md` from a project's existing backlog or release notes; the adoption report; one Dependabot entry per dependency manifest at the project root. |
 | `architecture_languages.sh`, `architecture_layers.sh`, `architecture_signals.sh` | `check_architecture.sh` | how each language spells imports and what it resolves them against; the declared layer table as a graph; advisory heuristics that never fail a build. |
 | `ci_annotations.sh` | every `check_*.sh` and `run_all_tests.sh` | the `ci_annotate` helper that prints GitHub Actions `::warning::` / `::error::` workflow commands when `GITHUB_ACTIONS=true`, and nothing otherwise. |
+| `instruction_files.sh`, `instruction_rule.awk` | The list of agent instruction files, shared by `check_instruction_templates.sh` and `add_instruction_rule.sh`, and the awk program that places a rule after a list item. |
 
 Each split follows the SRP guardrail in `ARCHITECTURE.md` — a file is separated
 because it changes for its own reason, never merely because it is long. Both

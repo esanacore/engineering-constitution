@@ -78,7 +78,10 @@ The first verifies that every agent instruction file present carries the same gu
 The session log (`docs/sessions/`, ADR-0007) keeps what commits do not: each session's request, conversational context, decisions and reasoning, discoveries, and outcome, one file per session behind a newest-first index. The checker verifies names, fields, sections, and index agreement (warn by default, `--strict`, `--base <ref>` as a tripwire for a diff with no summary); the finder is how an agent consults the log before planning. See [[Governance Checkers]] and [[AI Development Workflow]].
 
 ### `scripts/bump_adopters.sh`
-Step 9 of cutting a release: re-pins every adopter's `constitution/` submodule to the release commit, one branch and pull request per repository, idempotently. See `RELEASES.md`.
+Step 9 of cutting a release: re-pins every adopter's `constitution/` submodule to the release commit, one branch and pull request per repository, idempotently. A list line may end in `regenerate: <command>` for an adopter that keeps derived files. See `RELEASES.md`.
+
+### `scripts/add_instruction_rule.sh`
+Adds one rule to every agent instruction file of a repository, after a whole list item and in that list's style, and names any file it could not place the rule in.
 
 ### `scripts/setup-machine.sh`
 One-time, per-machine installer for Bun, gstack, goose, and goosetown. Deliberately **not** wired into `scripts/bootstrap.sh` — provisioning a machine's global AI-agent toolchain and bootstrapping a repository's governance files are different concerns with different blast radii; see `INTEGRATION.md` "Provisioning a Machine in One Step." Idempotent (skips anything already installed), supports `--skip-bun`/`--skip-gstack`/`--skip-goose`/`--skip-goosetown`, and automatically detects and works around gstack's Playwright browser-install gap on Linux distros newer than Playwright's support matrix.

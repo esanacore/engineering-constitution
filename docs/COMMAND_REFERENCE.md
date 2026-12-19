@@ -44,6 +44,7 @@ fail, `--help` for usage, exit `2` on a usage error.
 - `bash scripts/bootstrap.sh [--force] [--agents=<list>] <project> <constitution-url>`: adopt the constitution in a repository.
 - `bash scripts/audit_adopters.sh [--fetch] <parent-dir>...`: report which adopters are behind.
 - `bash scripts/bump_adopters.sh --sha <commit> --repos <file> [--no-pr]`: pin the fleet to a release (see `RELEASES.md`).
+- `bash scripts/add_instruction_rule.sh --rule <text> --after <phrase> [--label <text>] [--dry-run] [dir]`: add one rule to every agent instruction file of a repository.
 - `bash scripts/setup-machine.sh`: one-time per-machine agent toolchain install.
 
 ## Release

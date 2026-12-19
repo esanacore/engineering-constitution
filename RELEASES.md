@@ -195,6 +195,10 @@ list as a gate, not a suggestion — a release is not done until every box is ch
    open one branch and one pull request per adopter that re-pins
    `constitution/` to the release commit (idempotent: already-pinned
    repositories and existing bump branches are skipped), then merge them.
+   An adopter with a generated manifest carries `regenerate: <command>` on
+   its line of the list. A new instruction-file rule is added with
+   `scripts/add_instruction_rule.sh`; place by hand every file it reports as
+   `MANUAL`.
    A pin *ahead* of the tag is acceptable when `VERSION` at the pinned commit
    equals the tag's version (see `docs/MEMORY.md`); never re-pin backwards.
 
