@@ -45,7 +45,8 @@ the pull request UI rather than only in the job log.
 | `check_secrets.sh` | Sweeps tracked and untracked-but-not-gitignored files for credential-shaped filenames and high-confidence secret patterns. |
 | `check_version_alignment.sh` | Catches adopter-facing version references that drifted from the pinned `constitution/VERSION`. |
 | `check_constitution_freshness.sh` | Warns at session start when the pinned `constitution/` submodule is behind the latest release. |
-| `check_source_summaries.sh` | Detects drift between dropped knowledge sources (`sources/raw/`) and their generated summaries. |
+| `book_library.sh` | Not a checker but the private book library: adds books a person owns, outside every repository, and reports wording copied from them into notes or a project (`KNOWLEDGE_SOURCES.md`; ADR-0011). |
+| `check_source_summaries.sh` | Deprecated (ADR-0011): compares files in a `sources/raw/` folder with their summaries. |
 | `check_instruction_templates.sh` | Every agent instruction file present (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, the Solon agent, `docs/HELP.md`, ...) carries the same guidance anchors — session planning and project memory by default — so a rule added to one vendor file is not silently missing from the others. |
 | `check_demo_page.sh` | `demo.html` makes no network requests (no CDN scripts, fonts, or stylesheets; no remote images or frames), keeps scripts and styles inline, references no build output, names no localhost or private-network URL, and is linked from `README.md`. No `demo.html` means nothing to verify. |
 | `check_drawings.sh` | A project with CAD links a drawing set that exists, is complete, is tracked by Git, and states its revision, once its dimensions are determined. A plate is optional; one that exists is filled in, says it is not a patent, loads nothing from the network, and matches its key (`DOCUMENTATION.md`, "Drawings"; ADR-0010). Warn by default. |

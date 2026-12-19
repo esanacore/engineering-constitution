@@ -9,10 +9,10 @@ one assumes the agent has already run the Required Workflow's reading steps.
 Add scripts/check_<name>.sh following the checker contract in TESTING.md ("CI Enforcement"): --help, --strict, exit 2 on usage errors, source scripts/lib/ci_annotations.sh, warn by default. Ship scripts/test_check_<name>.sh with negative cases proving it fails when it should, a templates/.github/workflows/constitution-<name>.yml, bootstrap.sh installation with a test_bootstrap.sh assertion, and the TESTING.md / README.md / wiki Governance-Checkers entries. scripts/test_checker_contract.sh must pass.
 ```
 
-## Promote a Knowledge Source
+## Learn from a Book You Own
 
 ```text
-Run `bash scripts/check_source_summaries.sh scan`. For each NEW source, read it and write the summary per KNOWLEDGE_SOURCES.md, record it, then list the "Where It Could Apply" leads in TODO.md as separate items. Do not change any standards document in the same change.
+Use the private-book-library skill to add <path to your book>. Write general notes by topic, in your own words, in my private library. Nothing from the book goes into this repository.
 ```
 
 ## Cut a Release

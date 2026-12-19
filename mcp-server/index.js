@@ -7,6 +7,7 @@ import {
   CallToolRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -55,17 +56,28 @@ const RESOURCES = [
   { uri: "constitution://core/releases", name: "Release Standards", description: "Semantic versioning, changelog, tags, cutting a release (RELEASES.md)", path: "RELEASES.md" },
   { uri: "constitution://core/code-style", name: "Code Style Standards", description: "Official, canonical style guides for code, docstrings, comments, and diagrams (CODE_STYLE.md)", path: "CODE_STYLE.md" },
   { uri: "constitution://core/todo-guidelines", name: "TODO Guidelines", description: "TODO.md structure and maintenance rules (TODO_GUIDELINES.md)", path: "TODO_GUIDELINES.md" },
-  { uri: "constitution://core/knowledge-sources", name: "Knowledge Sources", description: "How reference sources are dropped in, summarized, and promoted (KNOWLEDGE_SOURCES.md)", path: "KNOWLEDGE_SOURCES.md" },
+  { uri: "constitution://core/knowledge-sources", name: "Knowledge Sources", description: "Learning from books you own, in a private library outside every repository (KNOWLEDGE_SOURCES.md)", path: "KNOWLEDGE_SOURCES.md" },
   { uri: "constitution://core/style-guide-registry", name: "Style Guide Registry", description: "Registry of official style guide URLs and docstring conventions by language/platform", path: "sources/STYLE_GUIDES.md" },
 ];
 
-const SOURCE_SUMMARY_URI_PREFIX = "constitution://source-summary/";
-const SUMMARIES_ROOT = path.join(CONSTITUTION_ROOT, "sources", "summaries");
+// The private notes of the person running this server (KNOWLEDGE_SOURCES.md,
+// ADR-0011). They live outside every repository, in the place
+// scripts/book_library.sh uses. Only notes/ is offered: extracted book text is
+// never served. With no library there is nothing to list.
+const LIBRARY_URI_PREFIX = "constitution://library/";
+const NOTES_ROOT = path.join(
+  process.env.CONSTITUTION_LIBRARY ||
+    path.join(
+      process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local", "share"),
+      "engineering-constitution",
+      "library"
+    ),
+  "notes"
+);
 
-// Recursively list every .md file under SUMMARIES_ROOT, returned as
-// forward-slash relative paths. New summaries appear without redeploying
-// because this walks the filesystem at request time. See KNOWLEDGE_SOURCES.md.
-async function listSourceSummaries(dir = SUMMARIES_ROOT, prefix = "") {
+// Every .md file under NOTES_ROOT, as forward-slash relative paths, read at
+// request time so a new note appears without a restart.
+async function listNotes(dir = NOTES_ROOT, prefix = "") {
   let entries;
   try {
     entries = await fs.readdir(dir, { withFileTypes: true });
@@ -77,7 +89,7 @@ async function listSourceSummaries(dir = SUMMARIES_ROOT, prefix = "") {
   for (const entry of entries) {
     const relPath = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      results.push(...(await listSourceSummaries(path.join(dir, entry.name), relPath)));
+      results.push(...(await listNotes(path.join(dir, entry.name), relPath)));
     } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".md")) {
       results.push(relPath);
     }
@@ -86,11 +98,11 @@ async function listSourceSummaries(dir = SUMMARIES_ROOT, prefix = "") {
 }
 
 server.setRequestHandler(ListResourcesRequestSchema, async () => {
-  const summaryPaths = await listSourceSummaries();
-  const summaryResources = summaryPaths.map((relPath) => ({
-    uri: `${SOURCE_SUMMARY_URI_PREFIX}${relPath}`,
-    name: `Source Summary: ${relPath}`,
-    description: `Distilled summary of a knowledge source (${relPath})`,
+  const notePaths = await listNotes();
+  const noteResources = notePaths.map((relPath) => ({
+    uri: `${LIBRARY_URI_PREFIX}${encodeURI(relPath)}`,
+    name: `Private note: ${relPath}`,
+    description: `Your own general notes, private to you; do not copy them into a project (${relPath})`,
     mimeType: "text/markdown",
   }));
 
@@ -102,7 +114,7 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
         description: r.description,
         mimeType: "text/markdown",
       })),
-      ...summaryResources,
+      ...noteResources,
     ],
   };
 });
@@ -110,9 +122,13 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
 server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
   const { uri } = request.params;
 
-  if (uri.startsWith(SOURCE_SUMMARY_URI_PREFIX)) {
-    const relPath = uri.slice(SOURCE_SUMMARY_URI_PREFIX.length);
-    const content = await fs.readFile(path.join(SUMMARIES_ROOT, relPath), "utf-8");
+  if (uri.startsWith(LIBRARY_URI_PREFIX)) {
+    const relPath = decodeURI(uri.slice(LIBRARY_URI_PREFIX.length));
+    // Only a listed note can be read, so "../" cannot reach other files.
+    if (!(await listNotes()).includes(relPath)) {
+      throw new Error(`Resource not found: ${uri}`);
+    }
+    const content = await fs.readFile(path.join(NOTES_ROOT, relPath), "utf-8");
     return {
       contents: [
         {

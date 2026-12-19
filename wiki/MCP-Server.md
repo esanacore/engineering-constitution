@@ -11,10 +11,10 @@ The server exposes every root standards document as an MCP resource —
 `CONSTITUTION.md`, `AI_WORKFLOW.md`, `INTEGRATION.md`, `TESTING.md`,
 `DOCUMENTATION.md`, `SECURITY.md`, `OPERATIONS.md`, `ARCHITECTURE.md`,
 `RELEASES.md`, `CODE_STYLE.md`, `TODO_GUIDELINES.md`, `KNOWLEDGE_SOURCES.md` —
-plus the canonical style-guide registry (`sources/STYLE_GUIDES.md`). It also
-surfaces distilled knowledge-source summaries as dynamic
-`constitution://source-summary/*` resources, connecting the `sources/`
-book-digestion workflow to agents at runtime.
+plus the canonical style-guide registry (`sources/STYLE_GUIDES.md`). If the
+person running the server has a private book library, their own notes are
+listed as `constitution://library/*`, read from their machine at request time.
+Extracted book text is never served.
 
 The server reports the framework's `VERSION` as its own version, so an MCP
 client can see which constitution release it is talking to, and

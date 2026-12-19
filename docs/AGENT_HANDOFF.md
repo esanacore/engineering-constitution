@@ -20,15 +20,14 @@ kept; history lives in `docs/sessions/`, `CHANGELOG.md`, and the commit log):
 
 ## Latest Handoff
 
-### Session: 2026-12-19 (Optional drawings, and visuals from project data)
+### Session: 2026-12-19 (Private book library)
 
-The plate is optional, a hardware project needs a versioned drawing set once
-its dimensions are determined, and the `project-visuals` skill draws diagrams from
-project files (ADR-0010; #129, merged, under `Unreleased`). Branch
-`fix/visuals-review-findings` (#130) restores the drawing-set requirement
-and fixes what review found after the merge in
-`project_facts.sh`, `check_visual_sources.sh`, and the rule helper. Summary:
-`docs/sessions/2026-12-19-optional-drawings-project-visuals.md`.
+The repository carries no book or article material, and each person can keep a
+private library of books they own (ADR-0011): `scripts/book_library.sh`, the
+`private-book-library` skill, and a rewritten `KNOWLEDGE_SOURCES.md`. The
+branch contains #130, which requires a versioned drawing set of hardware
+projects and fixes review findings. Summary:
+`docs/sessions/2026-12-19-private-book-library.md`.
 
 **Known blockers:** none. `BrightBox-AI` is not on the fleet list (last seen
 on 1.56.0).
@@ -38,21 +37,30 @@ until a fleet bump replaces it; `add_instruction_rule.sh` only inserts.
 
 ## Next Steps
 
-**Human action required:** steps 1, 2, and 3.
+**Human action required:** steps 1, 2, 3, and 4.
 
-1. [ ] **HUMAN** — Review and merge the pull request that carries this
-   handoff.
+1. [ ] **HUMAN** — Merge #130, then review and merge the pull request that
+   carries this handoff.
    - **Why a human:** merging to `main` is the maintainer's decision.
-   - **Done when:** the pull request is merged.
-2. [ ] **HUMAN** — Approve releasing 1.59.0 and bumping the fleet.
+   - **Done when:** both are merged.
+2. [ ] **HUMAN** — Decide whether the withdrawn summaries should also be
+   removed from the Git history.
+   - **Why a human:** it rewrites public history and release tags, and breaks
+     the commit that every adopter pins until each one is bumped.
+   - **Done when:** it is approved or declined.
+3. [ ] **HUMAN** — Approve releasing 1.59.0 and bumping the fleet. Settle
+   step 2 first, so that the release does not have to be redone.
    - **Why a human:** a release and changes to other repositories need the
      maintainer's go-ahead.
    - **Done when:** it is approved or declined.
-3. [ ] **HUMAN** — Decide whether `BrightBox-AI` joins the fleet list.
-   - **Why a human:** the repository belongs to an organization, and the
-     list is the maintainer's own file.
-   - **Done when:** it is approved or declined.
-4. [ ] **AGENT** — After step 2, cut the release, then replace the old
-   drawings wording in adopters on the bump.
-5. [ ] **AUTOMATED** — `tests.yml` and the review bots run on the pull
+4. [ ] **HUMAN** — Say which of `benchloupe`, `heliorover`, `lightkeeper`,
+   `overwatch`, and `string-lights-controller` have settled dimensions, and
+   whether `BrightBox-AI` joins the fleet list.
+   - **Why a human:** only the designer knows whether a design is settled,
+     and the list is the maintainer's own file.
+   - **Done when:** each has an answer.
+5. [ ] **AGENT** — After step 3, cut the release and replace the old drawings
+   wording in adopters on the bump. After step 4, add the drawing sets or the
+   `Status:` lines.
+6. [ ] **AUTOMATED** — `tests.yml` and the review bots run on the pull
    request.

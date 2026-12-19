@@ -19,7 +19,7 @@ This document defines the required workflow for AI-assisted software development
 13. Implement changes.
 14. Update tests. Add as many automated tests as the change genuinely calls for across the pyramid (unit, integration, end-to-end, regression) rather than the minimum that makes a check pass — see TESTING.md. Update `docs/TEST_PLAN.md`'s "Full suite" command if it changed, and run `bash constitution/scripts/run_declared_tests.sh .` locally before considering the work done.
 15. Evaluate coverage and analyze gaps.
-16. Run an isolated critique pass before moving on to documentation. Have a fresh context — a sub-agent, a second session, or at minimum a distinct pass that re-reads only the final diff (e.g. `git diff`) rather than the conversation that produced it — question the implementation adversarially: is it correct, minimal, and simpler than it could be, and does it respect the Core Principles and `docs/MEMORY.md`? Fold anything it surfaces back into implementation and tests before proceeding. A single context that plans, implements, and critiques its own work blurs the critic's objectivity — the same reason human code review is never self-review (see `sources/summaries/articles/the-harness-is-the-thing.md`).
+16. Run an isolated critique pass before moving on to documentation. Have a fresh context — a sub-agent, a second session, or at minimum a distinct pass that re-reads only the final diff (e.g. `git diff`) rather than the conversation that produced it — question the implementation adversarially: is it correct, minimal, and simpler than it could be, and does it respect the Core Principles and `docs/MEMORY.md`? Fold anything it surfaces back into implementation and tests before proceeding. A single context that plans, implements, and critiques its own work blurs the critic's objectivity — the same reason human code review is never self-review.
 17. Update requirements traceability for product-facing repositories.
 18. Update the OTS software inventory (`docs/OTS_SOFTWARE.md`) when third-party dependencies were added, removed, or upgraded — in the same change, not a later documentation pass. Run `bash constitution/scripts/check_ots_inventory.sh .` to confirm the manifests and the inventory agree. See DOCUMENTATION.md's "OTS Software Inventory" section.
 19. Update the Environment & Configuration Contract (`docs/ENV_VARS.md`) when environment variables are added to, modified in, or removed from manifests (like `.env.example` or `docker-compose.yml`) — in the same change. Run `bash constitution/scripts/check_env_vars.sh .` to confirm the manifests and the contract agree.
@@ -41,8 +41,7 @@ The scoped reads in steps 4–5 are deliberate: unbounded history files dominate
 
 The thirty steps above are sized for a change that alters behavior. Applied
 unchanged to a typo fix, they cost more than the fix and teach agents that the
-workflow is ceremony — the failure mode `sources/summaries/articles/the-harness-is-the-thing.md`
-warns about. So the workflow is proportionate, by rule rather than by
+workflow is ceremony. So the workflow is proportionate, by rule rather than by
 judgment call (ADR-0004):
 
 A change is **trivial** only when *all* of the following hold:
@@ -144,8 +143,7 @@ Agents must verify:
 
 The constitution is model-agnostic: every requirement above applies whatever
 model runs the session. When you can choose models, though, capability and cost
-tier well along the workflow's own seams
-(see `sources/summaries/articles/the-harness-is-the-thing.md`):
+tier well along the workflow's own seams:
 
 - **Reach for the most capable model you have** for the judgment-heavy phases:
   understanding the task and planning (steps 10–12), the isolated critique pass

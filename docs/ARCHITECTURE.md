@@ -20,10 +20,11 @@ Its pieces are:
   a paired negative-case test suite.
 - **Skills** under `skills/` — agent skill definitions that execute
   constitution rules autonomously in tools that load `SKILL.md` files.
-- **An MCP server** under `mcp-server/` — exposes the standards and knowledge
-  source summaries as resources to any MCP-connected agent.
-- **Knowledge sources** under `sources/` — the intake path by which outside
-  books and articles influence the standards deliberately.
+- **An MCP server** under `mcp-server/` — exposes the standards as resources
+  to any MCP-connected agent, and a person's own library notes to theirs.
+- **Style guide registry** at `sources/STYLE_GUIDES.md` — links to official
+  style guides. No book or article material is kept here (ADR-0011); each
+  person's private library lives outside every repository.
 - **A wiki** under `wiki/` — the high-altitude catalogue, published to the
   GitHub wiki on merge.
 
@@ -38,14 +39,16 @@ flowchart TD
     Tests[scripts/test_*.sh<br/>run by scripts/run_all_tests.sh]
     Skills[skills/*/SKILL.md]
     MCP[mcp-server/index.js]
-    Sources[sources/ raw -> summaries -> manifest.tsv]
+    Guides[sources/STYLE_GUIDES.md<br/>links only]
+    Library[(Private book library<br/>outside every repository)]
     Wiki[wiki/ -> GitHub wiki]
     Adopter[(Adopting repository<br/>constitution/ submodule)]
 
     Standards --> Templates
     Standards --> Skills
     Standards --> MCP
-    Sources -->|deliberate promotion| Standards
+    Guides --> Standards
+    Library -.->|own notes, own agent| MCP
     Templates --> Bootstrap
     Bootstrap --> Adopter
     Checkers --> Adopter

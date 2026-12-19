@@ -20,3 +20,4 @@ Engineering Constitution Framework, per `CONSTITUTION.md` Principle 6 and
 | [0008](0008-drawings-and-the-plate.md) | A Plate for Every Repository, a Drawing Set for Every Physical One | Superseded in part by 0010 |
 | [0009](0009-guided-manual-trials.md) | Guided Manual Trials for What Only a Person Can Judge | Accepted |
 | [0010](0010-optional-drawings-and-project-visuals.md) | An Optional Plate, and Visuals Drawn from Project Data | Accepted |
+| [0011](0011-private-book-library.md) | No Book Material in the Repository, and a Private Library Instead | Accepted |

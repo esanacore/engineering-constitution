@@ -153,7 +153,7 @@ The framework ships a reference traceability checker, `scripts/check_traceabilit
 
 The framework also ships `scripts/check_compliance.sh`, which verifies an adopting repository carries the required governance files, with negative-case tests (`scripts/test_check_compliance.sh`) proving it fails on a missing required file and honors its strict modes.
 
-The framework also ships `scripts/check_source_summaries.sh`, which detects drift between dropped knowledge sources (`sources/raw/`) and their generated summaries (`sources/summaries/`); see `KNOWLEDGE_SOURCES.md`. Its negative-case tests (`scripts/test_check_source_summaries.sh`) prove a file with no manifest entry is reported `NEW` rather than silently passing, and that `record` refuses to mark a source processed until its summary has actually been written.
+The framework also ships `scripts/book_library.sh`, which keeps a person's private book library (`KNOWLEDGE_SOURCES.md`, ADR-0011). Its tests (`scripts/test_book_library.sh`) prove that a location Git would track is refused, that copied wording is caught in notes and in a project across line breaks, case, and punctuation, that protected files are refused, and that this repository itself carries no book or article material. `scripts/check_source_summaries.sh` is deprecated and keeps its tests until it is removed.
 
 The framework also ships `scripts/check_version_alignment.sh`, which verifies that adopter-facing files do not drift away from the actual pinned `constitution/VERSION`. Its companion tests (`scripts/test_check_version_alignment.sh`) cover both a mismatched `CONSTITUTION_VERSION` file and a stale governance-document reference.
 
