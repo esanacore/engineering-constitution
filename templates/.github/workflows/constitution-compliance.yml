@@ -8,7 +8,7 @@ name: Constitution Compliance
 #   - check_next_steps.sh   — docs/AGENT_HANDOFF.md ends with a Next Steps procedure.
 #   - check_readme.sh       — README.md names its platforms and collapses correctly.
 #   - check_session_summaries.sh — docs/sessions/ summaries are well-formed and indexed.
-#   - check_drawings.sh     — optional docs/drawings/: a plate is filled in and keyed.
+#   - check_drawings.sh     — a project with CAD has a versioned drawing set; a plate, if any, is filled in.
 #   - check_visual_sources.sh — optional docs/visuals/: everything shown names a project file.
 #   - build_session_index.sh --check — the generated session-log index is current.
 #
@@ -110,15 +110,16 @@ jobs:
               || echo "::warning::docs/sessions/README.md index is stale; run: bash constitution/scripts/build_session_index.sh ."
           fi
 
-      - name: Verify the drawings (when present)
+      - name: Verify the drawings
         shell: bash
         run: |
           set -euo pipefail
           # Older constitution pins predate the drawings checker. Warn mode.
-          if [ -d docs/drawings ] && [ -e constitution/scripts/check_drawings.sh ]; then
+          # With no CAD and no docs/drawings/ it has nothing to verify.
+          if [ -e constitution/scripts/check_drawings.sh ]; then
             bash constitution/scripts/check_drawings.sh .
           else
-            echo "::notice::No docs/drawings/ (or no drawings checker in this constitution pin); skipping the drawings check."
+            echo "::notice::No drawings checker in this constitution pin; skipping the drawings check."
           fi
 
       - name: Verify project visuals (when present)

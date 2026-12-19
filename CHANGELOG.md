@@ -8,11 +8,16 @@ This project follows semantic versioning.
 
 ### Changed
 
-- **Drawings are optional (ADR-0010).** No repository needs a plate or a
-  drawing set. `docs/drawings` leaves the recommended tier of
-  `check_compliance.sh`, `check_drawings.sh` checks only what is there, and
-  bootstrap installs the plate scaffold only with `--drawings`. The
-  instruction files say so. Plates adopters already have can stay or go.
+- **The plate is optional, and the drawing set has a starting point
+  (ADR-0010).** No repository needs a patent-style plate: `docs/drawings`
+  leaves the recommended tier of `check_compliance.sh`, and bootstrap installs
+  the scaffold only with `--drawings`. A project that designs a physical part
+  still needs a dimensioned drawing set, once its dimensions are determined.
+  It is committed, states its revision, and is linked from the documents.
+  `check_drawings.sh` warns about CAD with no set, also when there is no
+  `docs/drawings/`, unless the project writes `Status: dimensions not
+  determined` or `Status: no made parts`. Plates adopters already have can
+  stay or go.
 
 ### Added
 

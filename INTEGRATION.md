@@ -23,7 +23,7 @@ Before beginning implementation, agents write or update `docs/SESSION_PLAN.md` w
 
 Before planning, agents also consult the **session log** in `docs/sessions/`: they read the newest rows of its index and search it for the task's topic (`bash constitution/scripts/find_sessions.sh <keyword>...`), so that what an earlier session was asked, decided, and learned is found rather than rediscovered. Before completing, they add their own summary — request, conversational context, decisions and reasoning, discoveries, outcome — and list it in the index. Summaries are never transcripts and never carry secrets. See `DOCUMENTATION.md`'s "Session Summaries" section and `AI_WORKFLOW.md`'s section of the same name.
 
-Pictures are optional. To get accurate diagrams from data the project already has, use the `project-visuals` skill or run `bash constitution/scripts/project_facts.sh --output docs/visuals/project.md .` (`DOCUMENTATION.md`, "Project Visuals"). To add a patent-style **plate**, bootstrap with `--drawings`; see `DOCUMENTATION.md`, "Drawings".
+A project that designs a physical part keeps a dimensioned **drawing set** in `docs/drawings/` once its dimensions are determined (`DOCUMENTATION.md`, "Drawings"). Other pictures are optional. To get accurate diagrams from data the project already has, use the `project-visuals` skill or run `bash constitution/scripts/project_facts.sh --output docs/visuals/project.md .` (`DOCUMENTATION.md`, "Project Visuals"). To add a patent-style **plate**, bootstrap with `--drawings`; see `DOCUMENTATION.md`, "Drawings".
 
 ## Using the Constitution in Your IDE
 

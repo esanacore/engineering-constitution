@@ -27,4 +27,6 @@ bash constitution/scripts/check_drawings.sh .
 
 ## Drawing set
 
-Only for a repository with a physical component: link every sheet of the dimensioned drawing set here (an SVG for each sheet and one PDF of the whole set), with the command that regenerates it from the CAD. The least a set carries is listed in `constitution/DOCUMENTATION.md`, "The Drawing Set"; hold that floor in a test. Delete this section if the project has nothing physical.
+Status: dimensions not determined
+
+Required for a project that designs a physical part, once its dimensions are determined. Until then, keep the line above and say what is still open. When they are settled, replace it with the revision of the set (`Revision: A`) and a link to every sheet: an SVG for each and one PDF of the whole set, all committed, with the command that regenerates them from the CAD. The least a set carries is listed in `constitution/DOCUMENTATION.md`, "The Drawing Set"; hold that floor in a test. If the CAD is only of bought parts, write `Status: no made parts`. Delete this section if the project has nothing physical.

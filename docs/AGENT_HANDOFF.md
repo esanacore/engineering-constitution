@@ -22,12 +22,12 @@ kept; history lives in `docs/sessions/`, `CHANGELOG.md`, and the commit log):
 
 ### Session: 2026-12-19 (Optional drawings, and visuals from project data)
 
-Drawings are optional (ADR-0010, superseding ADR-0008 in part): no
-recommended-tier entry, no finding for what is absent, and a bootstrap
-scaffold only with `--drawings`. The new `project-visuals` skill draws
-diagrams from project files, backed by `scripts/project_facts.sh` and
-`scripts/check_visual_sources.sh`. The branch contains the rule-helper fixes
-of #128. Summary:
+The plate is optional, a hardware project needs a versioned drawing set once
+its dimensions are determined, and the `project-visuals` skill draws diagrams from
+project files (ADR-0010; #129, merged, under `Unreleased`). Branch
+`fix/visuals-review-findings` (#130) restores the drawing-set requirement
+and fixes what review found after the merge in
+`project_facts.sh`, `check_visual_sources.sh`, and the rule helper. Summary:
 `docs/sessions/2026-12-19-optional-drawings-project-visuals.md`.
 
 **Known blockers:** none. `BrightBox-AI` is not on the fleet list (last seen
@@ -40,11 +40,11 @@ until a fleet bump replaces it; `add_instruction_rule.sh` only inserts.
 
 **Human action required:** steps 1, 2, and 3.
 
-1. [ ] **HUMAN** — Merge #128, then review and merge the pull request that
-   carries this handoff.
+1. [ ] **HUMAN** — Review and merge the pull request that carries this
+   handoff.
    - **Why a human:** merging to `main` is the maintainer's decision.
-   - **Done when:** both are merged.
-2. [ ] **HUMAN** — Approve releasing this as 1.59.0 and bumping the fleet.
+   - **Done when:** the pull request is merged.
+2. [ ] **HUMAN** — Approve releasing 1.59.0 and bumping the fleet.
    - **Why a human:** a release and changes to other repositories need the
      maintainer's go-ahead.
    - **Done when:** it is approved or declined.
@@ -54,7 +54,5 @@ until a fleet bump replaces it; `add_instruction_rule.sh` only inserts.
    - **Done when:** it is approved or declined.
 4. [ ] **AGENT** — After step 2, cut the release, then replace the old
    drawings wording in adopters on the bump.
-5. [ ] **AGENT** _(suggestion)_ — Correct the layer tables of `gentle-table`,
-   `pretty-fast-ethernet`, and `whisker-and-wrench`, which name folders that
-   do not exist.
-6. [ ] **AUTOMATED** — `tests.yml` runs on the pull request.
+5. [ ] **AUTOMATED** — `tests.yml` and the review bots run on the pull
+   request.

@@ -59,7 +59,7 @@ Implementation is only part of the change. Depending on impact, the same work ma
 - operations/runbook documentation;
 - README capabilities;
 - the demo page (`demo.html`), when user-facing behavior changed;
-- drawings (`docs/drawings/`) and project visuals (`docs/visuals/`), where there are any and the change alters what they show;
+- the drawing set (`docs/drawings/`) of a project that designs a physical part, and any plate or project visuals, when the change alters what they show;
 - TODO roadmap;
 - changelog and version information.
 

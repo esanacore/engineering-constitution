@@ -49,6 +49,13 @@ make_repo good "$(page 'flowchart LR
 clean "a backed flowchart failed"
 make_repo bare "$(page 'graph TD; API-->Store; Store==>Export' "$good_rows")"
 clean "a flowchart of bare names failed"
+make_repo example "$(printf '%s\n' '````markdown' "${fence}mermaid" 'flowchart LR' '  A[Ghost]' "$fence" '````' ''; page 'flowchart LR
+  A[API]' '| API | `src/api.py` |')"
+clean "an example of a diagram was read as a visual"
+make_repo unquoted "$(page 'flowchart LR
+  A[API Gateway] --> B[Main Database]' '| API Gateway | `src/api.py` |
+| Main Database | `src` |')"
+clean "unquoted labels with spaces failed"
 echo "PASS"
 
 echo "Test 3: no Sources table"
@@ -75,6 +82,14 @@ expect 'unsourced: "Queue" is drawn' "unsourced node"
 make_repo unbare "$(page 'flowchart LR
   A[API] --> Queue' '| API | `src/api.py` |')"
 expect 'unsourced: "Queue" is drawn' "unsourced bare node"
+make_repo inline "$(page 'graph TD; API-->Queue' '| API | `src/api.py` |')"
+expect 'unsourced: "Queue" is drawn' "node on the declaration line"
+make_repo header "$(page 'flowchart LR API --> Queue' '| Queue | `src/api.py` |')"
+expect 'unsourced: "API" is drawn' "bare node after the direction"
+make_repo blocks "$(printf '%s\n' "${fence}mermaid" 'flowchart LR' '  A["API"]' "$fence" ""; page 'flowchart LR
+  A --> Store' '| API | `src/api.py` |
+| Store | `src` |')"
+expect 'unsourced: "A" is drawn' "an id named in another diagram"
 make_repo notshown "$(page 'flowchart LR
   A[API]' '| API | `src/api.py` |
 | Cache | `src/api.py` |')"

@@ -67,7 +67,7 @@ echo "PASS"
 echo "Test 3: a key whose plate is missing, and a plate that is not SVG"
 make_repo "$tmp/noplate"; rm "$tmp/noplate/docs/drawings/plate.svg"
 expect_finding "$tmp/noplate" "plate: docs/drawings/plate.svg is missing, but" "key without its plate"
-# Drawings are optional: no plate and no key for one is not a finding.
+# A plate is optional: no plate and no key for one is not a finding.
 make_repo "$tmp/noneeded" "" "# Drawings
 
 A wiring sketch lives here."; rm "$tmp/noneeded/docs/drawings/plate.svg"
@@ -136,10 +136,28 @@ make_repo "$tmp/noreadme"; rm "$tmp/noreadme/README.md"
 expect_finding "$tmp/noreadme" "readme: no README.md to point at docs/drawings/ from" "no README.md"
 echo "PASS"
 
-echo "Test 9: a drawing set is optional, and one that is linked must exist"
+echo "Test 9: CAD calls for a drawing set that exists and has a revision"
 make_repo "$tmp/cad"
 mkdir -p "$tmp/cad/hardware"; : > "$tmp/cad/hardware/case.scad"
-"$checker" --strict "$tmp/cad" >/dev/null || fail "CAD without a drawing set failed --strict"
+expect_finding "$tmp/cad" "physical: CAD found (hardware/case.scad)" "CAD without a drawing set"
+# CAD with no docs/drawings at all is reported too, and only for that.
+mkdir -p "$tmp/cadonly"; : > "$tmp/cadonly/case.stl"
+expect_finding "$tmp/cadonly" "physical: CAD found (case.stl)" "CAD without docs/drawings"
+out=$("$checker" "$tmp/cadonly"); grep -q '^1 finding(s)' <<< "$out" || { echo "$out"; fail "expected one finding"; }
+for reason in "**Status:** dimensions not determined, the hinge is still changing" "Status: no made parts"; do
+  make_repo "$tmp/early" "" "$good_key
+
+## Drawing set
+
+$reason"
+  : > "$tmp/early/case.stl"
+  out=$("$checker" --strict "$tmp/early") || { echo "$out"; fail "'$reason' was not accepted"; }
+done
+# The reason counts only in that section, and does not excuse a broken link.
+make_repo "$tmp/early2" "" "$good_key
+
+Status: dimensions not determined"; : > "$tmp/early2/case.stl"
+expect_finding "$tmp/early2" "physical: CAD found" "a status outside the section"
 # A section that links a file that does not exist is still a finding.
 make_repo "$tmp/cadmissing" "" "$good_key
 
@@ -162,12 +180,13 @@ Coming soon.
 - [Sheet 1](sheet1.svg)"
 : > "$tmp/cadoutside/docs/drawings/sheet1.svg"
 mkdir -p "$tmp/cadoutside/hardware"; : > "$tmp/cadoutside/hardware/case.stl"
-out=$("$checker" --strict "$tmp/cadoutside") || { echo "$out"; fail "a Drawing set section with no links yet failed --strict"; }
-grep -q 'a drawing set for' <<< "$out" && { echo "$out"; fail "a link outside the section counted as a drawing set"; }
+expect_finding "$tmp/cadoutside" "physical: CAD found (hardware/case.stl)" "link outside the Drawing set section"
 # The real thing: a section linking a sheet that exists, in a subdirectory or elsewhere in the repository.
 make_repo "$tmp/cadok" "" "$good_key
 
 # Drawing Set
+
+Revision: B
 
 | Sheet | File |
 | --- | --- |
@@ -181,6 +200,12 @@ grep -q 'a drawing set for the physical component' <<< "$out" || { echo "$out"; 
 # Only the PDF elsewhere in the repository exists.
 rm "$tmp/cadok/docs/drawings/sheets/base.svg"; : > "$tmp/cadok/hardware/cad/drawings/set.pdf"
 out=$("$checker" --strict "$tmp/cadok") || { echo "$out"; fail "a drawing set stored outside docs/drawings failed --strict"; }
+# The set is versioned: a revision in the section, and files Git tracks.
+cp -R "$tmp/cadok" "$tmp/norev"; sed '/^Revision: B$/d' "$tmp/cadok/docs/drawings/README.md" > "$tmp/norev/docs/drawings/README.md"
+expect_finding "$tmp/norev" "does not state the revision" "a set with no revision"
+git init -q "$tmp/cadok"
+expect_finding "$tmp/cadok" "version: ../../hardware/cad/drawings/set.pdf is not under version control" "an untracked sheet"
+git -C "$tmp/cadok" add -A; "$checker" --strict "$tmp/cadok" >/dev/null || fail "a tracked set failed --strict"
 echo "PASS"
 
 echo "Test 9b: the floor on detail for a drawing set's SVG sheets"
@@ -192,6 +217,8 @@ asm_sheet='<svg xmlns="http://www.w3.org/2000/svg"><text>ASSEMBLY</text><text>RE
 set_key="$good_key
 
 ## Drawing set
+
+Revision: A
 
 - [Part](sheet1.svg)
 - [Assembly](sheet2.svg)
@@ -228,6 +255,8 @@ make_repo "$tmp/onlyplate" "" "$good_key
 
 ## Drawing set
 
+Revision: A
+
 - [Mounting plate](mounting-plate.svg)"
 mkdir -p "$tmp/onlyplate/hardware"; : > "$tmp/onlyplate/hardware/case.scad"
 printf '<svg xmlns="http://www.w3.org/2000/svg"><text>REVISION</text><text>SCALE</text><text>UNITS</text><text>DATE</text><text>SHEET</text></svg>\n' > "$tmp/onlyplate/docs/drawings/mounting-plate.svg"
@@ -248,6 +277,8 @@ expect_finding "$tmp/thin" "detail: the drawing set is missing: a section view; 
 make_repo "$tmp/pdfonly" "" "$good_key
 
 ## Drawing set
+
+Revision: A
 
 - [The set](set.pdf)"
 mkdir -p "$tmp/pdfonly/hardware"; : > "$tmp/pdfonly/hardware/case.scad"; : > "$tmp/pdfonly/docs/drawings/set.pdf"

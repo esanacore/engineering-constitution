@@ -75,7 +75,7 @@ Repositories should also include:
 - docs/SESSION_PLAN.md for crash-recovery session planning
 - docs/MEMORY.md for user-discretionary project memory (learnings, preferences, decisions)
 - docs/sessions/ for the session log (one summary per session: request, context, decisions, discoveries, outcome)
-- docs/drawings/ (optional) for a patent-style plate or a dimensioned drawing set; see "Drawings" below
+- docs/drawings/ for the dimensioned drawing set of a project that designs a physical part, once its dimensions are determined, and for an optional patent-style plate; see "Drawings" below
 - docs/visuals/ (optional) for diagrams drawn from project data; see "Project Visuals" below
 - API documentation
 - Wiki content when appropriate
@@ -222,7 +222,7 @@ For each meaningful change, review whether updates are needed for:
 - Product requirements
 - Requirements traceability matrix
 - Demo page (`demo.html`) for product-facing repositories
-- Drawings (`docs/drawings/`) and project visuals (`docs/visuals/`), where the repository has any
+- Drawings (`docs/drawings/`): the drawing set where the project designs a physical part, and the plate and project visuals (`docs/visuals/`) where the repository has any
 - Test plan and coverage records
 - OTS software inventory (when dependencies were added, removed, or upgraded)
 - Environment contract (when environment variables were added or removed)
@@ -512,13 +512,16 @@ says so from one that does not.
 ## Drawings
 
 A README says what a project is. A demo page shows it working. A drawing shows
-what it is made of. **Drawings are optional** (ADR-0010). No repository needs
-one, and no checker or reviewer reports that one is missing. There are two
-kinds, both under `docs/drawings/`: a **plate**, one decorative page that
-draws the project's parts and how they connect, and a **drawing set**,
-dimensioned drawings someone could build a physical component from. What
-follows applies to a repository that chooses to carry one. For a plain,
-accurate diagram, see "Project Visuals" instead.
+what it is made of. There are two kinds, both under `docs/drawings/`
+(ADR-0010):
+
+- A **drawing set** is dimensioned drawings someone could build from. A
+  project that designs a physical part **must** carry one once the dimensions
+  are determined.
+- A **plate** is one decorative page that draws the project's parts and how
+  they connect. It is **optional**, for any project.
+
+For a plain, accurate diagram, see "Project Visuals" instead.
 
 ### The Plate
 
@@ -567,8 +570,23 @@ non-technical stakeholder will stop and read.
 ### The Drawing Set
 
 A repository with a physical component (printed, machined, moulded, or
-assembled parts) may carry a drawing set. One that does makes it complete
-enough that a mechanical engineer could review the design from it.
+assembled parts) carries a drawing set, complete enough that a mechanical
+engineer could review the design from it.
+
+**Due once the dimensions are determined.** While the design is still moving,
+the `Drawing set` section of `docs/drawings/README.md` says
+`Status: dimensions not determined`, and what is still open. The set is due in
+the change that settles them, and no later than the first part that is made
+for use or given to someone else. A project whose CAD is only of bought parts
+says `Status: no made parts`.
+
+**Under version control, and linked like any document.** The sheets are
+committed, not kept in a drive or a chat. The `Drawing set` section links
+every sheet and states the revision of the set, the same one the title blocks
+carry. `README.md` links `docs/drawings/`, and a document that gives a
+dimension, a fit, or an assembly step links the sheet that fixes it. A change
+to the model raises the revision and regenerates the sheets in the same
+commit, so any commit or release tag holds the drawings that match it.
 
 **Generated from the CAD, never drawn by hand.** A script in the repository
 reads the model and writes the sheets, so a dimension on a sheet cannot
@@ -668,13 +686,16 @@ advice.
 `scripts/check_drawings.sh` checks the mechanical half of what is there. A
 plate is filled in, says it is not a patent, and loads nothing from the
 network; its key lists at least three numerals and every one is on the
-plate. `README.md` points at `docs/drawings/`. Where a repository with CAD
-links a drawing set, the set exists, its SVG sheets each carry a title block,
-and together they show a section, a parts list, and material, tolerance, and
-projection notes. A plate or a set that is absent is not a finding. Whether the figure is true stays with human review, and
+plate. `README.md` points at `docs/drawings/`. A repository that holds CAD
+links a drawing set that exists, is tracked by Git, and states its revision;
+its SVG sheets each carry a title block, and together they show a section, a
+parts list, and material, tolerance, and projection notes. One of the two
+`Status:` lines above excuses a set that is not due. An absent plate is never
+a finding. Whether the figure is true stays with human review, and
 the finer floor on detail stays with the repository's own tests.
 
-`docs/drawings` is in no tier of `check_compliance.sh`. Bootstrap installs the
+`docs/drawings` is in no tier of `check_compliance.sh`, which cannot tell a
+hardware project from another; `check_drawings.sh` can. Bootstrap installs the
 plate scaffold only when asked, with `--drawings`. Where drawings exist, they
 are on the Documentation Review Checklist like any other document.
 
@@ -892,7 +913,7 @@ a "major design change" for every adopter at once and gets an ADR in
 
 ADR-0001 (the wiki), ADR-0002 (the demo page), ADR-0003 (compatibility
 policy), ADR-0004 (the proportionate workflow), ADR-0005 (the Next Steps
-procedure), ADR-0007 (session summaries), ADR-0008 (drawings), and ADR-0010 (which made them optional) are the worked
+procedure), ADR-0007 (session summaries), ADR-0008 (drawings), and ADR-0010 (which made the plate optional) are the worked
 examples. Earlier decisions of this
 kind — the root relocation in 1.38.0, the required critique pass in 1.45.0,
 the reading-order scoping in 1.46.0 — shipped without one, which is the

@@ -62,7 +62,7 @@ helper that adds a rule to the instruction files.
 - With the maintainer's approval, `patients-served` has its `regenerate:`
   command on the fleet list. Pull requests that added the drawings rule to
   the five files were opened and then closed unmerged, because the
-  maintainer decided drawings are optional.
+  maintainer decided the plate is optional.
 
 ## Open Questions
 

@@ -16,10 +16,11 @@
 - [x] Teach `scripts/bump_adopters.sh` to run an adopter's own manifest regeneration after it rewrites version references. Done 2026-12-19: a fleet-list line may end in `regenerate: <command>`. Checked against a copy of `patients-served`, whose strict validation passes on the result.
   - [x] Add `regenerate: python3 scripts/generate_manifest.py` to the `patients-served` line of the maintainer's fleet list. Done 2026-12-19.
 - [x] Ship a tested helper that adds a new instruction-file rule across an adopter. Done 2026-12-19: `scripts/add_instruction_rule.sh`. Replayed on 29 adopters as they stood before the 1.57.0 rollout.
-  - [x] The replay found five files in three adopters without the drawings rule. Not added: on 2026-12-19 the maintainer decided drawings are optional, so those pull requests were closed unmerged.
-- [x] Make drawings optional and add the `project-visuals` skill (ADR-0010). Done 2026-12-19. Follow-ups:
-  - [ ] Release it, then carry the optional wording into adopters' instruction files on that fleet bump; they still say every repository carries a plate. `add_instruction_rule.sh` only inserts, so the bump needs a replace step.
-  - [ ] `gentle-table`, `pretty-fast-ethernet`, and `whisker-and-wrench` declare layers whose folders do not exist (found by `project_facts.sh`). Correct the tables or create the folders.
+  - [x] The replay found five files in three adopters without the drawings rule. Not added: on 2026-12-19 the maintainer decided the plate is optional, so those pull requests were closed unmerged.
+- [x] Make the plate optional and add the `project-visuals` skill (ADR-0010). Done 2026-12-19. Follow-ups:
+  - [ ] Release it, then carry the new drawings wording into adopters' instruction files on that fleet bump; they still say every repository carries a plate. `add_instruction_rule.sh` only inserts, so the bump needs a replace step.
+  - [ ] Drawing sets for the adopters that hold CAD and have none (`benchloupe`, `heliorover`, `lightkeeper`, `overwatch`, `string-lights-controller`), where the dimensions are determined; otherwise the `Status:` line. Confirm which with the maintainer.
+  - [x] Fix what late review found in `project_facts.sh`, `check_visual_sources.sh`, and the rule helper. Done 2026-12-19.
 - [ ] Take the CI runner pins off two adopters, carried over from the 1.56.0 rollout: move `AI-Process-Engineer`'s e2e job to `webkitgtk-webdriver`, and `MultiplatformTestApp` to a Gradle that runs on current JDKs.
 
 - [x] Session summaries in a searchable session log (ADR-0007): `docs/sessions/` (one file per session, index, template), Required Workflow steps 9–10 (consult) and 27 (write), `scripts/check_session_summaries.sh`, `scripts/find_sessions.sh`, the rule in every agent instruction file, the `Stop` hook, bootstrap, the compliance recommended tier, and `SECURITY.md`'s privacy rules. Follow-ups:

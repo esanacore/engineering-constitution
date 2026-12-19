@@ -63,11 +63,11 @@ Hold every change to the Constitution's principles:
   behavior in a repository with a `demo.html` updates the demo in the same change
   (`constitution/DOCUMENTATION.md`, "Demo Page"); flag one that leaves the demo
   showing the old behavior.
-- Expect a change to keep the drawings current, where the repository has any.
-  Drawings (`docs/drawings/`) and project visuals (`docs/visuals/`) are
-  optional (`constitution/DOCUMENTATION.md`, "Drawings" and "Project Visuals"): never
-  flag their absence, only a change that alters what they show and leaves them
-  as they were.
+- Expect a change to keep the drawings current (`constitution/DOCUMENTATION.md`,
+  "Drawings" and "Project Visuals"). A project that designs a physical part
+  needs a dimensioned drawing set, under version control and linked from its
+  documents, once the dimensions are determined; flag one that is missing.
+  Never flag the absence of a plate or of project visuals.
 - Expect the session log to be consulted and extended: before planning, the
   newest rows of `docs/sessions/README.md` are read and `docs/sessions/` is
   searched for earlier sessions on the same topic; before completing non-trivial work,

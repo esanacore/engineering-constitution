@@ -140,7 +140,26 @@ status=0; out=$("$facts" --output docs/v.md "$tmp/plain" 2>&1) || status=$?
 [ ! -e "$tmp/plain/docs/v.md" ] || fail "an empty page was written"
 echo "PASS"
 
-echo "Test 8: usage errors exit 2, and --help exits 0"
+echo "Test 8: examples in comments and code are not facts"
+mkdir -p "$tmp/fresh/docs"
+printf '## Layer Boundaries\n\n<!-- For example:\n\n| Layer | Path | May Depend On |\n| --- | --- | --- |\n| ghost | src/ghost | -- |\n-->\n\n```markdown\n| Layer | Path | May Depend On |\n| --- | --- | --- |\n| fenced | src/f | -- |\n```\n\n````markdown\n```\n```\n| Layer | Path | May Depend On |\n| --- | --- | --- |\n| nested | src/n | -- |\n````\n' > "$tmp/fresh/docs/ARCHITECTURE.md"
+printf 'Write `<!--` to start a comment.\n\n| ID | Status |\n| --- | --- |\n<!-- | FR-001 | Verified | -->\n| FR-002 | Verified | <!-- a note -->\n' > "$tmp/fresh/docs/REQUIREMENTS_TRACEABILITY.md"
+out=$("$facts" "$tmp/fresh"); lacks "$out" 'ghost'; lacks "$out" 'fenced'; lacks "$out" 'nested'; lacks "$out" 'FR-001'
+has "$out" 'requirement\tFR-002\tVerified\tdocs/REQUIREMENTS_TRACEABILITY.md:6'
+echo "PASS"
+
+echo "Test 9: Windows line endings, quoted names, and flow syntax in compose files"
+mkdir -p "$tmp/flow/docs"
+printf 'services:\r\n  "web":\r\n    depends_on: {db: {condition: service_healthy, restart: true}, "api": {}}\r\n\r\n  api:\r\n    depends_on: [\r\n      db,  # store\r\n      cache\r\n    ]\r\n    image: a\r\n  db:\r\n    depends_on:\r\n      - cache:\r\n  cache:\r\n    image: c\r\n' > "$tmp/flow/compose.yaml"
+out=$("$facts" "$tmp/flow")
+for pair in 'web\tdb' 'web\tapi' 'api\tdb' 'api\tcache' 'db\tcache'; do has "$out" "service-dep\t$pair\tcompose.yaml:"; done
+[ "$(grep -c '^service-dep' <<< "$out")" -eq 5 ] || { echo "$out"; fail "expected 5 service dependencies"; }
+[ "$(grep -c '^service	' <<< "$out")" -eq 4 ] || { echo "$out"; fail "expected 4 services"; }
+"$facts" --output docs/visuals/project.md "$tmp/flow" >/dev/null
+checked=$("$script_dir/check_visual_sources.sh" --strict "$tmp/flow") || { echo "$checked"; fail "quoted service names failed the source check"; }
+echo "PASS"
+
+echo "Test 10: usage errors exit 2, and --help exits 0"
 for args in "--nope" "--output" "$tmp/does-not-exist" "$p extra"; do
   status=0
   # shellcheck disable=SC2086

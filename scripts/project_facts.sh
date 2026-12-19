@@ -88,12 +88,38 @@ cells='function cells(row,  i) {
   return n
 }'
 
+# A document with HTML comments and fenced code blanked out, line for line:
+# what they hold is an example, not a fact.
+facts_only() {
+  awk '
+    { sub(/\r$/, "") }
+    # A fence ends at a line of the same marks, at least as many, and no more.
+    function marks(s) { sub(/^[ \t]*/, "", s); match(s, /^(`+|~+)/); return RLENGTH < 3 ? "" : substr(s, 1, RLENGTH) }
+    { mark = marks($0) }
+    fence != "" { if (index(mark, fence) == 1 && $0 ~ /^[ \t]*(`+|~+)[ \t]*$/) fence = ""; print ""; next }
+    !comment && mark != "" { fence = mark; print ""; next }
+    {
+      out = ""; rest = $0
+      while (rest != "") {
+        if (comment) { at = index(rest, "-->"); if (!at) break; rest = substr(rest, at + 3); comment = 0 }
+        else { at = index(rest, "<!--"); if (!at) { out = out rest; break }
+          head = substr(rest, 1, at - 1); ticks = out head
+          # Inside inline code it is text, not a comment.
+          if (gsub(/`/, "", ticks) % 2) { out = out head "<!--"; rest = substr(rest, at + 4); continue }
+          out = out head; rest = substr(rest, at + 4); comment = 1 }
+      }
+      print out
+    }' "$1"
+}
+
 layer_facts() {
-  architecture_doc=docs/ARCHITECTURE.md
+  [ -f docs/ARCHITECTURE.md ] || return 0
+  architecture_doc="$tmp/architecture.md"
+  facts_only docs/ARCHITECTURE.md > "$architecture_doc"
   layer_records=$(parse_layer_table)
   [ -n "$layer_records" ] || return 0
   printf '%s\n' "$layer_records" > "$tmp/layers"
-  awk -v doc="$architecture_doc" "$cells"'
+  awk -v doc=docs/ARCHITECTURE.md "$cells"'
     function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
     # First the rows the architecture checker reads, then their line numbers.
     FNR == NR { split($0, r, "|"); name[++count] = trim(r[1]); path[count] = trim(r[2]); deps[count] = r[3]; known[name[count]] = 1; if (tolower(name[count]) == "none") count--; next }
@@ -121,8 +147,22 @@ service_facts() {
   { grep -E '^([^/]+/)?(docker-)?compose([.-][^/]*)?\.ya?ml$' "$tmp/files" || true; } | while IFS= read -r file; do
     awk -v file="$file" '
       function unquote(s) { sub(/[ \t]+#.*$/, "", s); gsub(/["\047\r]/, "", s); gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
-      function dep(x) { x = unquote(x); if (x != "") printf "service-dep\t%s\t%s\t%s:%d\n", service, x, file, FNR }
+      function dep(x) { x = unquote(x); sub(/[ \t]*:.*$/, "", x); if (x != "") printf "service-dep\t%s\t%s\t%s:%d\n", service, x, file, FNR }
+      # The names in [a, b] or {a: {...}, b: {...}}, whatever is nested in them.
+      function flow(s,  i, ch, depth, name) {
+        for (i = 1; i <= length(s); i++) {
+          ch = substr(s, i, 1)
+          if (ch ~ /[]}]/) depth--
+          if (depth == 1 && ch == "," || !depth) { dep(name); name = "" }
+          else if (depth == 1) name = name ch
+          if (ch ~ /[[{]/) depth++
+        }
+      }
+      function open(s) { return gsub(/[[{]/, "", s) - gsub(/[]}]/, "", s) }
+      { sub(/\r$/, "") }
       /^[ \t]*(#|$)/ { next }
+      # A flow value may run over several lines.
+      pending != "" { sub(/[ \t]+#.*$/, ""); pending = pending " " $0; if (open(pending) <= 0) { flow(pending); pending = "" } next }
       { match($0, /^ */); ind = RLENGTH }
       ind == 0 { inside = ($0 ~ /^services:/); level = 0; service = ""; waiting = 0; next }
       !inside { next }
@@ -134,7 +174,7 @@ service_facts() {
       waiting && ind < key || waiting && ind == key && $0 !~ /^ *-/ { waiting = 0 }
       !waiting && $0 ~ /^ *depends_on:/ {
         rest = $0; sub(/^ *depends_on:/, "", rest); rest = unquote(rest)
-        if (rest ~ /^\[/) { gsub(/[][]/, "", rest); m = split(rest, d, ","); for (i = 1; i <= m; i++) dep(d[i]) }
+        if (rest ~ /^[[{]/) { if (open(rest) > 0) pending = rest; else flow(rest) }
         else { waiting = 1; key = ind; item = 0 }
         next
       }
@@ -146,6 +186,7 @@ service_facts() {
 
 table_facts() { # table_facts <kind> <file> <id pattern> <column heading for the detail>
   [ -f "$2" ] || return 0
+  facts_only "$2" > "$tmp/table.md"
   awk -v kind="$1" -v file="$2" -v id="$3" -v want="$4" "$cells"'
     # A blank line or a note may split a table, so only a heading or another
     # header row ends it.
@@ -159,7 +200,7 @@ table_facts() { # table_facts <kind> <file> <id pattern> <column heading for the
       }
       if (!col || c[col] == "" || c[col] ~ /[<>]/ || c[2] ~ /^</ || seen[c[1]]++) next
       printf "%s\t%s\t%s\t%s:%d\n", kind, c[1], c[col], file, FNR
-    }' "$2"
+    }' "$tmp/table.md"
 }
 
 {
@@ -210,7 +251,7 @@ awk -F'\t' '
       for (i = 1; i <= svcs; i++) if (sfile[i] == compose[f]) printf "  S%d[\"%s\"]\n", i, label(svc[i])
       for (i = 1; i <= sdeps; i++) { split(sdep[i], p, "\t"); if (p[3] == compose[f] && (p[3] SUBSEP p[2]) in sid) printf "  %s --> %s\n", sid[p[3], p[1]], sid[p[3], p[2]] }
       sources()
-      for (i = 1; i <= svcs; i++) if (sfile[i] == compose[f]) printf "| %s | `%s` `%s:` |\n", svc[i], compose[f], svc[i]
+      for (i = 1; i <= svcs; i++) if (sfile[i] == compose[f]) printf "| %s | `%s` `%s` |\n", svc[i], compose[f], svc[i]
     }
     if (statuses) {
       print "\n## Requirements by status\n\n```mermaid\npie showData"
