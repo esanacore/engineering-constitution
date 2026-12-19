@@ -92,6 +92,12 @@ expect "nested" "$tmp/nested/AGENTS.md" <<'MD'
 - New rule — do the new thing.
 - Last.
 MD
+mkdir -p "$tmp/tabs"; printf '1. Anchor rule:\n\t- tab child\n\t\twrapped\n2. Second:\n\t- child\n-\tOther.\n' > "$tmp/tabs/AGENTS.md"
+run "$tmp/tabs"
+printf '1. Anchor rule:\n\t- tab child\n\t\twrapped\n2. %s\n3. Second:\n\t- child\n-\tOther.\n' "$rule" | diff - "$tmp/tabs/AGENTS.md" || fail "tab-indented children were split from their parent"
+mkdir -p "$tmp/tabitem"; printf -- '- Parent.\n\t-\tAnchor rule.\n\t-\tLast child.\n' > "$tmp/tabitem/AGENTS.md"
+run "$tmp/tabitem"
+[ "$(sed -n 3p "$tmp/tabitem/AGENTS.md")" = "$(printf '\t-\t%s' "$rule")" ] || { cat -A "$tmp/tabitem/AGENTS.md"; fail "a tab-indented item was not copied in style"; }
 echo "PASS"
 
 echo "Test 3: a numbered list is renumbered, with nested text moved when the number widens"
@@ -208,6 +214,8 @@ cp "$tmp/keep/AGENTS.md" "$tmp/once"
 ln -s AGENTS.md "$tmp/keep/CLAUDE.md"
 run "$tmp/keep" --dry-run
 grep -q 'ADDED    AGENTS.md' <<< "$out" || { echo "$out"; fail "dry run did not report"; }
+grep -q 'PRESENT  CLAUDE.md' <<< "$out" || { echo "$out"; fail "dry run judged a link by its target before the edit"; }
+[ "$status" -eq 0 ] || fail "dry run exited $status where the real run exits 0"
 cmp -s "$tmp/once" "$tmp/keep/AGENTS.md" || fail "dry run wrote to the file"
 run "$tmp/keep"; [ "$status" -eq 0 ] || { echo "$out"; fail "exit $status"; }
 grep -q 'PRESENT  CLAUDE.md' <<< "$out" || { echo "$out"; fail "link to an edited file not seen as present"; }

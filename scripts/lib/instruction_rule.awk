@@ -13,12 +13,20 @@
 # -v status=... says what happened:
 #   PRESENT | ADDED <line> <renumbered> | NO_PLACE | NO_LABEL
 
-function indent_of(s) { match(s, /^[ \t]*/); return RLENGTH }
+# Width in columns: Markdown reads a tab as moving to the next multiple of 4.
+function columns(s,  w, q) {
+  w = 0
+  for (q = 1; q <= length(s); q++) w += (substr(s, q, 1) == "\t") ? 4 - w % 4 : 1
+  return w
+}
+function lead_of(s) { match(s, /^[ \t]*/); return substr(s, 1, RLENGTH) }
+function indent_of(s) { return columns(lead_of(s)) }
 function blank(s) { return s ~ /^[ \t]*$/ }
 function is_item(k) { return !skip[k] && line[k] ~ /^[ \t]*([-*+]|[0-9]+[.)])[ \t]+[^ \t]/ }
-function content_of(k) { match(line[k], /^[ \t]*([-*+]|[0-9]+[.)])[ \t]+/); return RLENGTH }
+function prefix_of(k) { match(line[k], /^[ \t]*([-*+]|[0-9]+[.)])[ \t]+/); return substr(line[k], 1, RLENGTH) }
+function content_of(k) { return columns(prefix_of(k)) }
 function marker_of(k,  s) {
-  s = substr(line[k], indent_of(line[k]) + 1)
+  s = substr(line[k], length(lead_of(line[k])) + 1)
   match(s, /^([-*+]|[0-9]+[.)])/)
   return substr(s, 1, RLENGTH)
 }
@@ -45,7 +53,7 @@ function item_end(k,  c, e, j, n) {
 
 # The item's own text, without nested items, unwrapped.
 function item_text(k,  t, j, e) {
-  e = item_end(k); t = substr(line[k], content_of(k) + 1)
+  e = item_end(k); t = substr(line[k], length(prefix_of(k)) + 1)
   for (j = k + 1; j <= e; j++) {
     if (blank(line[j]) || is_item(j) || breaks(j)) break
     t = t " " line[j]
@@ -94,14 +102,14 @@ END {
   if (!at) { finish("NO_PLACE"); exit }
 
   text = ENVIRON["RULE"]
-  first = substr(line[at], content_of(at) + 1)
+  first = substr(line[at], length(prefix_of(at)) + 1)
   if (first ~ /^\*\*[^*]+\*\*:/ || first ~ /^\*\*[^*]+:\*\*/) {
     if (ENVIRON["LABEL"] == "") { finish("NO_LABEL"); exit }
     text = (first ~ /^\*\*[^*]+:\*\*/) ? "**" ENVIRON["LABEL"] ":** " text : "**" ENVIRON["LABEL"] "**: " text
   }
 
-  ind = indent_of(line[at]); lead = substr(line[at], 1, ind)
-  mark = marker_of(at); gap = substr(line[at], ind + length(mark) + 1, content_of(at) - ind - length(mark))
+  ind = indent_of(line[at]); lead = lead_of(line[at])
+  mark = marker_of(at); gap = substr(prefix_of(at), length(lead) + length(mark) + 1)
   end = item_end(at)
 
   # A list with blank lines between its items keeps them.
@@ -126,7 +134,7 @@ END {
       }
       stop = item_end(n); last = m + 0; c = content_of(n)
       grown = length((last + 1) "") - length(last "")
-      line[n] = lead (last + 1) delim substr(line[n], ind + length(m) + 1)
+      line[n] = lead_of(line[n]) (last + 1) delim substr(line[n], length(lead_of(line[n])) + length(m) + 1)
       # "9." became "10.": what is nested under it moves right with it.
       for (j = n + 1; grown && j <= stop; j++)
         if (!blank(line[j]) && indent_of(line[j]) >= c) line[j] = " " line[j]

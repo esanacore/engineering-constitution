@@ -126,7 +126,7 @@ found=0; added=0; present=0; manual=0
 report_manual() { echo "  MANUAL   $1: $2"; manual=$((manual + 1)); }
 report_present() { echo "  PRESENT  $1"; present=$((present + 1)); }
 
-links=()
+links=(); edited=()
 for rel in "${instruction_files[@]}"; do
   file="$dir/$rel"
   [ -f "$file" ] || continue
@@ -150,7 +150,7 @@ for rel in "${instruction_files[@]}"; do
       [ "$renumbered" = "0" ] || note=" ($renumbered later item(s) renumbered; check text that cites them by number)"
       # Written through the existing file, which keeps its mode.
       [ "$dry_run" = "true" ] || cat "$tmp/new" > "$file"
-      echo "  ADDED    $rel:$at$note"; added=$((added + 1)) ;;
+      echo "  ADDED    $rel:$at$note"; added=$((added + 1)); edited+=("$file") ;;
     NO_PLACE) report_manual "$rel" "no list item contains an --after phrase" ;;
     NO_LABEL) report_manual "$rel" "its items carry labels; pass --label" ;;
     *) echo "Could not process $file" >&2; exit 2 ;;
@@ -158,8 +158,10 @@ for rel in "${instruction_files[@]}"; do
 done
 
 for rel in ${links[@]+"${links[@]}"}; do
-  if carries_rule "$dir/$rel"; then report_present "$rel"
-  elif [ "$dry_run" = "true" ]; then report_manual "$rel" "a symbolic link whose target lacks the rule today"
+  through=false
+  for file in ${edited[@]+"${edited[@]}"}; do [ ! "$dir/$rel" -ef "$file" ] || through=true; done
+  # With --dry-run the target does not carry the rule yet, but it would.
+  if [ "$through" = "true" ] || carries_rule "$dir/$rel"; then report_present "$rel"
   else report_manual "$rel" "a symbolic link; add the rule to its target"; fi
 done
 
