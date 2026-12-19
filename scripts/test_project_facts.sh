@@ -142,10 +142,10 @@ echo "PASS"
 
 echo "Test 8: examples in comments and code are not facts"
 mkdir -p "$tmp/fresh/docs"
-printf '## Layer Boundaries\n\n<!-- For example:\n\n| Layer | Path | May Depend On |\n| --- | --- | --- |\n| ghost | src/ghost | -- |\n-->\n\n```markdown\n| Layer | Path | May Depend On |\n| --- | --- | --- |\n| fenced | src/f | -- |\n```\n' > "$tmp/fresh/docs/ARCHITECTURE.md"
-printf '| ID | Status |\n| --- | --- |\n<!-- | FR-001 | Verified | -->\n| FR-002 | Verified | <!-- a note -->\n' > "$tmp/fresh/docs/REQUIREMENTS_TRACEABILITY.md"
-out=$("$facts" "$tmp/fresh"); lacks "$out" 'ghost'; lacks "$out" 'fenced'; lacks "$out" 'FR-001'
-has "$out" 'requirement\tFR-002\tVerified\tdocs/REQUIREMENTS_TRACEABILITY.md:4'
+printf '## Layer Boundaries\n\n<!-- For example:\n\n| Layer | Path | May Depend On |\n| --- | --- | --- |\n| ghost | src/ghost | -- |\n-->\n\n```markdown\n| Layer | Path | May Depend On |\n| --- | --- | --- |\n| fenced | src/f | -- |\n```\n\n````markdown\n```\n```\n| Layer | Path | May Depend On |\n| --- | --- | --- |\n| nested | src/n | -- |\n````\n' > "$tmp/fresh/docs/ARCHITECTURE.md"
+printf 'Write `<!--` to start a comment.\n\n| ID | Status |\n| --- | --- |\n<!-- | FR-001 | Verified | -->\n| FR-002 | Verified | <!-- a note -->\n' > "$tmp/fresh/docs/REQUIREMENTS_TRACEABILITY.md"
+out=$("$facts" "$tmp/fresh"); lacks "$out" 'ghost'; lacks "$out" 'fenced'; lacks "$out" 'nested'; lacks "$out" 'FR-001'
+has "$out" 'requirement\tFR-002\tVerified\tdocs/REQUIREMENTS_TRACEABILITY.md:6'
 echo "PASS"
 
 echo "Test 9: Windows line endings, quoted names, and flow syntax in compose files"

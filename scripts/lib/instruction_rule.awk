@@ -158,8 +158,8 @@ END {
         if (blank(line[j])) continue
         w = indent_of(line[j])
         while (depth > 1 && w < base[depth]) depth--
-        # Four columns further in, after a blank line, is an indented code block.
-        code = !skip[j] && w >= base[depth] + 4 && (code || blank(line[j - 1]))
+        # Four columns further in, after a blank line or a fence, is an indented code block.
+        code = !skip[j] && w >= base[depth] + 4 && (code || blank(line[j - 1]) || skip[j - 1])
         wider = (!skip[j] && !code && is_item(j)) ? content_of(j) : 0
         if (w >= c) { if (skip[j] || code) shift_code(j, grown, base[depth]); else shift_right(j, grown) }
         if (wider) base[++depth] = wider

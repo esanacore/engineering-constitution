@@ -22,9 +22,11 @@ auto-commits: false
 # still showing the old behavior is an incomplete change
 # (`constitution/DOCUMENTATION.md`, "Demo Page").
 #
-# Keep the drawings current, if there are any: drawings (`docs/drawings/`)
-# and project visuals (`docs/visuals/`) are optional; when a change alters
-# what they show, update them in the same change
+# Keep the drawings current: a project that designs a physical part keeps a
+# dimensioned drawing set under version control, linked from its documents,
+# once the dimensions are determined; a plate and project visuals are
+# optional; when a change alters what any of them show, update them in the
+# same change
 # (`constitution/DOCUMENTATION.md`, "Drawings" and "Project Visuals").
 #
 # Consult and extend the session log: docs/sessions/README.md (the index,

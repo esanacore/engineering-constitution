@@ -1,4 +1,4 @@
-# Session: Make drawings optional and add the project-visuals skill
+# Session: Make the plate optional and add the project-visuals skill
 
 - **Date:** 2026-12-19
 - **Agent:** Claude Code (Claude Opus 5.5)
@@ -23,8 +23,13 @@ accurate visuals by using project data."
 ## Decisions
 
 - **Maintainer:** the patent-style drawing is optional.
-- **Agent:** the dimensioned drawing set is optional too, so no picture is
-  required. The request did not name it; open to correction.
+- **Maintainer:** the dimensioned drawing set stays required for hardware
+  projects, "at least once these are determined, with a version control
+  attached to it like links to docs". The agent had first made it optional
+  too, and asked.
+- **Agent:** "determined" is the project's own statement: a `Status:` line
+  until then. "Version control" is read as committed sheets with a stated
+  revision, linked from the documents.
 - **Agent:** existing plates are left alone, here and in adopters.
 - **Agent:** the skill is backed by two scripts, one that reads facts and one
   that follows sources. Instructions alone would not catch a diagram drawn
@@ -45,8 +50,9 @@ accurate visuals by using project data."
 
 ## Outcome
 
-- Drawings are optional in the standard, the checker, the compliance tiers,
-  bootstrap (`--drawings`), and every instruction file.
+- The plate is optional, and the drawing set is required for hardware with
+  settled dimensions, in the standard, the checker, bootstrap, and every
+  instruction file.
 - `skills/project-visuals/`, `scripts/project_facts.sh`,
   `scripts/check_visual_sources.sh`, and a test suite for each script.
 - Fixed after review, each with a test: examples in comments and code,

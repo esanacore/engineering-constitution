@@ -69,7 +69,7 @@ echo "$output" | grep -q "OK       docs/SESSION_PLAN.md" || { echo "FAIL(1): doc
 echo "$output" | grep -q "OK       docs/MEMORY.md" || { echo "FAIL(1): docs/MEMORY.md not reported OK"; exit 1; }
 echo "$output" | grep -q "OK       docs/ENV_VARS.md" || { echo "FAIL(1): docs/ENV_VARS.md not reported OK"; exit 1; }
 echo "$output" | grep -q "OK       docs/sessions" || { echo "FAIL(1): docs/sessions not reported OK"; exit 1; }
-# Drawings are optional (ADR-0010): this repository has none, and that is not reported.
+# docs/drawings is in no tier (ADR-0010); check_drawings.sh knows who needs it.
 case "$output" in *docs/drawings*) echo "FAIL(1): the absence of docs/drawings was reported"; exit 1 ;; esac
 echo "SUCCESS(1): fully compliant repository passes."
 

@@ -22,9 +22,11 @@ kept; history lives in `docs/sessions/`, `CHANGELOG.md`, and the commit log):
 
 ### Session: 2026-12-19 (Optional drawings, and visuals from project data)
 
-Drawings are optional, and the `project-visuals` skill draws diagrams from
+The plate is optional, a hardware project needs a versioned drawing set once
+its dimensions are determined, and the `project-visuals` skill draws diagrams from
 project files (ADR-0010; #129, merged, under `Unreleased`). Branch
-`fix/visuals-review-findings` fixes what review found after the merge in
+`fix/visuals-review-findings` (#130) restores the drawing-set requirement
+and fixes what review found after the merge in
 `project_facts.sh`, `check_visual_sources.sh`, and the rule helper. Summary:
 `docs/sessions/2026-12-19-optional-drawings-project-visuals.md`.
 

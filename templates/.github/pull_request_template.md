@@ -21,7 +21,7 @@
 - [ ] `docs/ENV_VARS.md` updated if environment variables changed.
 - [ ] Documentation updated, including README's current capabilities and the wiki.
 - [ ] `demo.html` updated if user-facing behavior changed and the repository has one (DOCUMENTATION.md, "Demo Page").
-- [ ] Drawings and project visuals, if the repository has any, updated when this change alters what they show (DOCUMENTATION.md, "Drawings" and "Project Visuals").
+- [ ] Drawing set present and at the right revision, if this project designs a physical part whose dimensions are determined; plate and project visuals, if any, updated when this change alters what they show (DOCUMENTATION.md, "Drawings" and "Project Visuals").
 - [ ] `TODO.md` updated with discovered or completed work.
 - [ ] `CHANGELOG.md` updated for user-facing changes.
 - [ ] Security impact considered; secrets sweep (`constitution/scripts/check_secrets.sh`) run.

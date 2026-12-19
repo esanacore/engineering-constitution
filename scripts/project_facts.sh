@@ -93,13 +93,20 @@ cells='function cells(row,  i) {
 facts_only() {
   awk '
     { sub(/\r$/, "") }
-    fence != "" { if (index($0, fence)) fence = ""; print ""; next }
-    !comment && /^[ \t]*(```|~~~)/ { fence = ($0 ~ /^[ \t]*```/) ? "```" : "~~~"; print ""; next }
+    # A fence ends at a line of the same marks, at least as many, and no more.
+    function marks(s) { sub(/^[ \t]*/, "", s); match(s, /^(`+|~+)/); return RLENGTH < 3 ? "" : substr(s, 1, RLENGTH) }
+    { mark = marks($0) }
+    fence != "" { if (index(mark, fence) == 1 && $0 ~ /^[ \t]*(`+|~+)[ \t]*$/) fence = ""; print ""; next }
+    !comment && mark != "" { fence = mark; print ""; next }
     {
       out = ""; rest = $0
       while (rest != "") {
         if (comment) { at = index(rest, "-->"); if (!at) break; rest = substr(rest, at + 3); comment = 0 }
-        else { at = index(rest, "<!--"); if (!at) { out = out rest; break } out = out substr(rest, 1, at - 1); rest = substr(rest, at + 4); comment = 1 }
+        else { at = index(rest, "<!--"); if (!at) { out = out rest; break }
+          head = substr(rest, 1, at - 1); ticks = out head
+          # Inside inline code it is text, not a comment.
+          if (gsub(/`/, "", ticks) % 2) { out = out head "<!--"; rest = substr(rest, at + 4); continue }
+          out = out head; rest = substr(rest, at + 4); comment = 1 }
       }
       print out
     }' "$1"

@@ -103,8 +103,8 @@ printf '8. Anchor rule.\n9. Second:\n\t-\tchild\n\t\twrapped\n' > "$tmp/tabnine/
 printf '8. Anchor rule.\n9. %s\n10. Second:\n     -   child\n         wrapped\n' "$rule" | diff - "$tmp/tabnine/AGENTS.md" || fail "renumbering moved a tabbed child by the wrong width"
 # Code inside an item keeps its own tabs: an indented block, and a fence.
 mkdir -p "$tmp/tabcode"
-printf '8. Anchor rule.\n9. Code:\n\n       -\tfoo\n\n   ```\n   a:\n   \tb\n   ```\n' > "$tmp/tabcode/AGENTS.md"; run "$tmp/tabcode"
-printf '8. Anchor rule.\n9. %s\n10. Code:\n\n        -\tfoo\n\n    ```\n    a:\n    \tb\n    ```\n' "$rule" | diff - "$tmp/tabcode/AGENTS.md" || fail "renumbering changed code inside an item"
+printf '8. Anchor rule.\n9. Code:\n\n       -\tfoo\n\n   ```\n   a:\n   \tb\n   ```\n       -\tbar\n' > "$tmp/tabcode/AGENTS.md"; run "$tmp/tabcode"
+printf '8. Anchor rule.\n9. %s\n10. Code:\n\n        -\tfoo\n\n    ```\n    a:\n    \tb\n    ```\n        -\tbar\n' "$rule" | diff - "$tmp/tabcode/AGENTS.md" || fail "renumbering changed code inside an item"
 mkdir -p "$tmp/tabitem"; printf -- '- Parent.\n\t-\tAnchor rule.\n\t-\tLast child.\n' > "$tmp/tabitem/AGENTS.md"
 run "$tmp/tabitem"
 [ "$(sed -n 3p "$tmp/tabitem/AGENTS.md")" = "$(printf '\t-\t%s' "$rule")" ] || { cat -A "$tmp/tabitem/AGENTS.md"; fail "a tab-indented item was not copied in style"; }

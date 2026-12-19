@@ -10,9 +10,9 @@ else
 fi
 
 # Verify the mechanical half of DOCUMENTATION.md's "Drawings" standard
-# (ADR-0008). Drawings are optional (ADR-0010): a repository with none, or with
-# a plate and no drawing set, or the other way round, has no finding for what
-# it leaves out. What it does carry is checked, because a plate that is still
+# (ADR-0008, ADR-0010). A plate is optional. A drawing set is required of a
+# project that designs a physical part, once its dimensions are determined.
+# Whatever is there is checked, because a plate that is still
 # the template, loads a font from the network, or shows numbers nobody
 # explains is worse than no plate.
 #
@@ -31,9 +31,12 @@ fi
 #                or lists a numeral the plate does not show.
 #   readme       README.md does not point at docs/drawings/.
 #   physical     The repository holds CAD (.scad, .step, .stp, .stl, .3mf,
-#                .FCStd, .f3d, .sldprt, .sldasm, .ipt, .iam) and
-#                docs/drawings/README.md has a "Drawing set" section that links
-#                drawing files (.svg or .pdf), none of which exists.
+#                .FCStd, .f3d, .sldprt, .sldasm, .ipt, .iam) but
+#                docs/drawings/README.md has no "Drawing set" section linking
+#                a drawing file (.svg or .pdf) that exists, and does not say
+#                "Status: dimensions not determined" or "Status: no made parts".
+#   version      The section does not state the set's revision, or a linked
+#                file is not tracked by Git.
 #   titleblock   A linked SVG sheet of the drawing set has no title-block
 #                field for revision, scale, units, date, or sheet number.
 #   detail       The linked SVG sheets, taken together, show no section view,
@@ -57,7 +60,7 @@ fi
 # to provide (see constitution TESTING.md, "Governance Tooling Must Be Tested").
 #
 # Exit status:
-#   0  no findings (or, without --strict, findings were warnings), or no docs/drawings
+#   0  no findings (or, without --strict, findings were warnings), or nothing to check
 #   1  at least one finding and --strict was passed
 #   2  usage or input error
 
@@ -68,14 +71,16 @@ Usage:
 
 Description:
   Check <project-root>/docs/drawings against DOCUMENTATION.md's "Drawings"
-  standard. Drawings are optional, so nothing is reported for a plate or a
-  drawing set the repository does not have. A plate (plate.svg) must be
-  filled in, say it is not a patent, load nothing from the network, and have
-  a numbered key in docs/drawings/README.md whose numerals all appear on it.
-  Where the repository holds CAD, a "Drawing set" section must link files
-  that exist, each SVG sheet carrying a title block and the set carrying a
-  section, a parts list, and material, tolerance and projection notes.
-  README.md must point at docs/drawings/.
+  standard. A plate (plate.svg) is optional. One that exists must be filled
+  in, say it is not a patent, load nothing from the network, and have a
+  numbered key in docs/drawings/README.md whose numerals all appear on it.
+  Where the repository holds CAD, a "Drawing set" section must link drawing
+  files that exist and are under version control, and state the revision of
+  the set. Each SVG sheet carries a title block, and the set carries a
+  section, a parts list, and material, tolerance and projection notes. Until
+  the dimensions are determined, write "Status: dimensions not determined" in
+  that section; for bought parts only, "Status: no made parts". README.md
+  must point at docs/drawings/.
 
 Arguments:
   project-root   Repository root. Default: current directory.
@@ -111,8 +116,15 @@ dir="$root/docs/drawings"
 plate="$dir/plate.svg"
 key="$dir/README.md"
 
-if [ ! -d "$dir" ]; then
-  echo "No docs/drawings at the repository root; nothing to verify."
+# Physical component: any CAD file outside vendored and generated trees.
+cad=$(find "$root" \
+  \( -name .git -o -name constitution -o -name node_modules -o -name .venv -o -name vendor -o -name build -o -name dist \) -prune -o \
+  -type f \( -iname '*.scad' -o -iname '*.step' -o -iname '*.stp' -o -iname '*.stl' -o -iname '*.3mf' \
+    -o -iname '*.fcstd' -o -iname '*.f3d' -o -iname '*.sldprt' -o -iname '*.sldasm' -o -iname '*.ipt' -o -iname '*.iam' \) \
+  -print 2>/dev/null | head -n 1 || true)
+
+if [ ! -d "$dir" ] && [ -z "$cad" ]; then
+  echo "No docs/drawings at the repository root and no CAD; nothing to verify."
   exit 0
 fi
 
@@ -194,7 +206,9 @@ else
   fi
 fi
 
-if [ -f "$root/README.md" ]; then
+if [ ! -d "$dir" ]; then
+  : # Reported below: there is CAD and nothing that documents it.
+elif [ -f "$root/README.md" ]; then
   if ! grep -q 'docs/drawings/' "$root/README.md"; then
     report readme "README.md does not point at docs/drawings/"
   fi
@@ -202,35 +216,34 @@ else
   report readme "no README.md to point at docs/drawings/ from"
 fi
 
-# Physical component: any CAD file outside vendored and generated trees.
-cad=$(find "$root" \
-  \( -name .git -o -name constitution -o -name node_modules -o -name .venv -o -name vendor -o -name build -o -name dist \) -prune -o \
-  -type f \( -iname '*.scad' -o -iname '*.step' -o -iname '*.stp' -o -iname '*.stl' -o -iname '*.3mf' \
-    -o -iname '*.fcstd' -o -iname '*.f3d' -o -iname '*.sldprt' -o -iname '*.sldasm' -o -iname '*.ipt' -o -iname '*.iam' \) \
-  -print 2>/dev/null | head -n 1 || true)
-
 if [ -n "$cad" ]; then
   cad_rel=${cad#"$root"/}
+  in_git=$(git -C "$root" rev-parse --is-inside-work-tree 2>/dev/null || true)
   set_ok=false
   linked=false
+  excused=false
   sheets=()
   if [ -f "$key" ]; then
     # Links inside the "Drawing set" section (any heading level), up to the
     # next heading of the same or a higher level.
-    links=$(awk '
+    section=$(awk '
       /^#+[ \t]/ {
         level = index($0, " ") - 1
         if (insec && level <= seclevel) insec = 0
         if (tolower($0) ~ /drawing set/) { insec = 1; seclevel = level; next }
       }
-      insec {
+      insec { print }
+    ' "$key")
+    links=$(awk '
+      {
         line = $0
         while (match(line, /\]\([^)]*\)/)) {
           print substr(line, RSTART + 2, RLENGTH - 3)
           line = substr(line, RSTART + RLENGTH)
         }
       }
-    ' "$key")
+    ' <<< "$section")
+    if grep -qiE 'status:[*_ ]*(dimensions not determined|no made parts)' <<< "$section"; then excused=true; fi
     while IFS= read -r target; do
       [ -n "$target" ] || continue
       target=${target%%#*}
@@ -243,6 +256,9 @@ if [ -n "$cad" ]; then
           linked=true
           if [ -f "$dir/$target" ]; then
             set_ok=true
+            if [ "$in_git" = "true" ] && ! git -C "$dir" ls-files --error-unmatch -- "$target" >/dev/null 2>&1; then
+              report version "$target is not under version control"
+            fi
             case "$target" in
               *.svg|*.SVG) sheets+=("$target") ;;
             esac
@@ -251,8 +267,12 @@ if [ -n "$cad" ]; then
       esac
     done <<< "$links"
   fi
-  if [ "$linked" = "true" ] && [ "$set_ok" = "false" ]; then
-    report physical "CAD found ($cad_rel) and docs/drawings/README.md links a drawing set, but no linked drawing file (.svg or .pdf) exists"
+  if [ "$set_ok" = "true" ]; then
+    if ! grep -qiE 'revision[^a-z0-9]*[a-z0-9]' <<< "$section"; then
+      report version "the \"Drawing set\" section of docs/drawings/README.md does not state the revision of the set"
+    fi
+  elif [ "$linked" = "true" ] || [ "$excused" = "false" ]; then
+    report physical "CAD found ($cad_rel) but docs/drawings/README.md has no \"Drawing set\" section linking a drawing file (.svg or .pdf) that exists; if it is too early, write \"Status: dimensions not determined\" there, or \"Status: no made parts\""
   fi
 
   # The floor on detail. SVG sheets are text, so the words a complete set must
@@ -319,6 +339,9 @@ if [ "$findings" -eq 0 ]; then
   [ "$plate_ok" = "false" ] || echo "  OK       plate and key"
   if [ -n "$cad" ] && [ "$set_ok" = "true" ]; then
     echo "  OK       a drawing set for the physical component"
+  fi
+  if [ -n "$cad" ] && [ "$set_ok" = "false" ]; then
+    echo "  OK       no drawing set yet, for the stated reason"
   fi
   echo "  OK       README pointer"
   echo
