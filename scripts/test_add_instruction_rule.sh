@@ -92,6 +92,18 @@ expect "nested" "$tmp/nested/AGENTS.md" <<'MD'
 - New rule — do the new thing.
 - Last.
 MD
+mkdir -p "$tmp/tabs"; printf '1. Anchor rule:\n\t- tab child\n\t\twrapped\n2. Second:\n\t- child\n-\tOther.\n' > "$tmp/tabs/AGENTS.md"
+run "$tmp/tabs"
+printf '1. Anchor rule:\n\t- tab child\n\t\twrapped\n2. %s\n3. Second:\n\t- child\n-\tOther.\n' "$rule" | diff - "$tmp/tabs/AGENTS.md" || fail "tab-indented children were split from their parent"
+# 99 to 100 moves the text after a tab by a whole tab stop; 9 to 10 by one column.
+mkdir -p "$tmp/tabwide" "$tmp/tabnine"
+printf '98. Anchor rule.\n99.\tSecond:\n\t- child\n\t\t- grandchild\n' > "$tmp/tabwide/AGENTS.md"; run "$tmp/tabwide"
+printf '98. Anchor rule.\n99. %s\n100.\tSecond:\n        - child\n            - grandchild\n' "$rule" | diff - "$tmp/tabwide/AGENTS.md" || fail "renumbering split tab-indented children from their parent"
+printf '8. Anchor rule.\n9. Second:\n\t-\tchild\n\t\twrapped\n' > "$tmp/tabnine/AGENTS.md"; run "$tmp/tabnine"
+printf '8. Anchor rule.\n9. %s\n10. Second:\n     -   child\n         wrapped\n' "$rule" | diff - "$tmp/tabnine/AGENTS.md" || fail "renumbering moved a tabbed child by the wrong width"
+mkdir -p "$tmp/tabitem"; printf -- '- Parent.\n\t-\tAnchor rule.\n\t-\tLast child.\n' > "$tmp/tabitem/AGENTS.md"
+run "$tmp/tabitem"
+[ "$(sed -n 3p "$tmp/tabitem/AGENTS.md")" = "$(printf '\t-\t%s' "$rule")" ] || { cat -A "$tmp/tabitem/AGENTS.md"; fail "a tab-indented item was not copied in style"; }
 echo "PASS"
 
 echo "Test 3: a numbered list is renumbered, with nested text moved when the number widens"
@@ -193,6 +205,8 @@ run "$tmp/special"
 grep -q 'MANUAL   .github/agents/solon.agent.md' <<< "$out" || { echo "$out"; fail "agent file not reported"; }
 grep -q 'MANUAL   .continue/config.json' <<< "$out" || fail "JSON file not reported"
 grep -q 'PRESENT  .aider.conf.yml' <<< "$out" || { echo "$out"; fail "rule wrapped in comments not recognised"; }
+mkdir -p "$tmp/long"; { echo "# New rule"; seq 1 60000 | sed 's/^/# filler /'; } > "$tmp/long/.aider.conf.yml"
+long=$("$add" --rule "$rule" --after x "$tmp/long") || { echo "$long"; fail "a match early in a long file was missed"; }
 diff -r "$tmp/special-before" "$tmp/special" || fail "a special file was edited"
 echo "PASS"
 
@@ -208,6 +222,8 @@ cp "$tmp/keep/AGENTS.md" "$tmp/once"
 ln -s AGENTS.md "$tmp/keep/CLAUDE.md"
 run "$tmp/keep" --dry-run
 grep -q 'ADDED    AGENTS.md' <<< "$out" || { echo "$out"; fail "dry run did not report"; }
+grep -q 'PRESENT  CLAUDE.md' <<< "$out" || { echo "$out"; fail "dry run judged a link by its target before the edit"; }
+[ "$status" -eq 0 ] || fail "dry run exited $status where the real run exits 0"
 cmp -s "$tmp/once" "$tmp/keep/AGENTS.md" || fail "dry run wrote to the file"
 run "$tmp/keep"; [ "$status" -eq 0 ] || { echo "$out"; fail "exit $status"; }
 grep -q 'PRESENT  CLAUDE.md' <<< "$out" || { echo "$out"; fail "link to an edited file not seen as present"; }
@@ -239,7 +255,8 @@ echo "Test 10: the shipped templates take a rule in every list file"
 cp -R "$repo_root/templates" "$tmp/templates"
 status=0; out=$("$add" --rule "$rule" --label New --after "Keep the demo page current" "$tmp/templates") || status=$?
 [ "$(grep -c 'MANUAL' <<< "$out")" -eq 3 ] || { echo "$out"; fail "expected only the three non-list files by hand"; }
-"$script_dir/check_instruction_templates.sh" --anchor "New rule" "$tmp/templates" | grep -q '; 3 with missing anchors' || fail "the checker disagrees"
+agreed=$("$script_dir/check_instruction_templates.sh" --anchor "New rule" "$tmp/templates")
+grep -q '; 3 with missing anchors' <<< "$agreed" || { echo "$agreed"; fail "the checker disagrees"; }
 echo "PASS"
 
 echo "Test 11: usage errors exit 2"
@@ -250,7 +267,7 @@ for args in "" "--rule x" "--after x" "--bogus" "--rule" "--rule x --after y $tm
 done
 status=0; "$add" --rule "- marked" --after y "$tmp" >/dev/null 2>&1 || status=$?
 [ "$status" -eq 2 ] || fail "a rule with a list marker exited $status, expected 2"
-"$add" --help | grep -q '^Usage:' || fail "--help printed no usage"
+help=$("$add" --help); grep -q '^Usage:' <<< "$help" || fail "--help printed no usage"
 echo "PASS"
 
 echo "ALL TESTS PASSED"

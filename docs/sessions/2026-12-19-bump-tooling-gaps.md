@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-19
 - **Agent:** Claude Code (Claude Opus 5.5)
-- **Branch / PR:** `feat/bump-tooling-gaps`
+- **Branch / PR:** `feat/bump-tooling-gaps` (#127), then `fix/rule-helper-tabs-and-links`
 - **Topics:** bump_adopters.sh, regenerate, manifest, patients-served, add_instruction_rule.sh, instruction files, instruction_files.sh, instruction_rule.awk, fleet bump, drawings rule
 - **Related:** [Guided manual trials and 1.58.0](2026-12-18-guided-manual-trials.md), [Release 1.57.0](2026-12-13-release-1-57-0.md)
 
@@ -55,8 +55,14 @@ helper that adds a rule to the instruction files.
   an 11-case suite. The file list moved to
   `scripts/lib/instruction_files.sh`, shared with
   `check_instruction_templates.sh`.
-- Not done: the maintainer's fleet list is unchanged, and the five files are
-  not fixed.
+- Merged as #127. Review then found two defects in the helper: items
+  indented with tabs could be split from their children, and `--dry-run`
+  reported a link as `MANUAL` when a real run would not. Both are fixed on
+  `fix/rule-helper-tabs-and-links`, with tests that fail on the old code.
+- With the maintainer's approval, `patients-served` has its `regenerate:`
+  command on the fleet list. Pull requests that added the drawings rule to
+  the five files were opened and then closed unmerged, because the
+  maintainer decided drawings are optional.
 
 ## Open Questions
 
