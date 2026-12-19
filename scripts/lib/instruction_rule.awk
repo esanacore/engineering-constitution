@@ -41,6 +41,12 @@ function shift_right(k, by,  p, lead, mark) {
   }
   line[k] = sprintf("%*s", by, "") line[k]
 }
+# The same for a line of code inside an item: only the indentation that places
+# it in the item changes, and the code after it is copied as it is.
+function shift_code(k, by, base,  q) {
+  for (q = 0; q < length(line[k]) && columns(substr(line[k], 1, q)) < base; q++);
+  line[k] = sprintf("%*s", columns(substr(line[k], 1, q)) + by, "") substr(line[k], q + 1)
+}
 # A line that ends a paragraph even with no blank line before it.
 function breaks(k) { return skip[k] || line[k] ~ /^ ? ? ?(#|```|~~~|<!--|\|)/ }
 function norm(s) { gsub(/[ \t]+/, " ", s); sub(/^ /, "", s); sub(/ $/, "", s); return tolower(s) }
@@ -147,8 +153,17 @@ END {
       line[n] = lead_of(line[n]) (last + 1) delim substr(line[n], length(lead_of(line[n])) + length(m) + 1)
       # "9." became "10.": what is nested under it moves right with it.
       grown = content_of(n) - c
-      for (j = n + 1; grown > 0 && j <= stop; j++)
-        if (!blank(line[j]) && indent_of(line[j]) >= c) shift_right(j, grown)
+      depth = 1; base[1] = c; code = 0
+      for (j = n + 1; grown > 0 && j <= stop; j++) {
+        if (blank(line[j])) continue
+        w = indent_of(line[j])
+        while (depth > 1 && w < base[depth]) depth--
+        # Four columns further in, after a blank line, is an indented code block.
+        code = !skip[j] && w >= base[depth] + 4 && (code || blank(line[j - 1]))
+        wider = (!skip[j] && !code && is_item(j)) ? content_of(j) : 0
+        if (w >= c) { if (skip[j] || code) shift_code(j, grown, base[depth]); else shift_right(j, grown) }
+        if (wider) base[++depth] = wider
+      }
       renumbered++
     }
     if (!same) mark = (number + 1) delim
