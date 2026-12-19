@@ -70,7 +70,12 @@ and that adopters need a release to get it.
   `TODO.md` item there. `patients-served` needed its manifest regenerated
   by hand, the known gap in `bump_adopters.sh`.
 - `ch9329-cli` committed its guide script, so `TESTING.md` links to it. That
-  repository pins the constitution but is not on the fleet list.
+  repository was not on the fleet list; the maintainer had it added on
+  2026-12-19. It had already moved to 1.58.0 in its own commit.
+- All 30 bump pull requests merged on 2026-12-19 with the maintainer's
+  approval. `gentle-table`'s end-to-end check timed out once and passed on
+  a re-run. A review bot said the `patients-served` pull request did not
+  move the pin; it did, and the comment was answered and resolved.
 - Left out: a guide program and a checker.
 
 ## Open Questions

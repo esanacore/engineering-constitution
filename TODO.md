@@ -6,8 +6,10 @@
 - [ ] Finish bringing the fleet up to date. Thirteen repositories that pin the constitution were not on the list for the 1.57.0 bump; 12 were added and bumped on 2026-12-14. Still open: `BrightBox-AI` (an organization's repository, still on 1.56.0, the maintainer's decision); drawing sets for the five adopters that hold CAD and have none (`benchloupe`, `heliorover`, `lightkeeper`, `overwatch`, `string-lights-controller`); and a check that compares the list with the repositories that carry the submodule, which would have caught the gap.
 - [x] Add guided manual trials to the testing standard (ADR-0009): `TESTING.md` "Guided Manual Trials", pointers in `AI_WORKFLOW.md`, `templates/docs/MANUAL_TRIAL.md`. Follow-ups:
   - [x] Cut 1.58.0 so adopters can pin it. Tagged and published 2026-12-19.
-  - [~] Bump the fleet to 1.58.0. Pull requests opened 2026-12-19 in all 30 listed repositories; not yet merged.
-  - [ ] Decide whether `ch9329-cli` joins the fleet list. It pins the constitution (1.57.0) and is not on the list, so this bump did not reach it.
+  - [x] Bump the fleet to 1.58.0. Done 2026-12-19: the 30 repositories then on the list merged and pinned to `4516e2d`.
+  - [ ] `AI-Process-Engineer`: two files under `memory/` still name constitution 1.44.0 (found by review on its bump). `bump_adopters.sh` does not scan `memory/`.
+  - [ ] `gentle-table`: the end-to-end check timed out once on "review my order" during the bump and passed on a re-run; find out why it is flaky.
+  - [x] Add `ch9329-cli` to the fleet list (the maintainer's decision, 2026-12-19). It had already moved to 1.58.0 in its own commit.
   - [x] Link `ch9329-cli`'s `scripts/guided_trial.py` from `TESTING.md` as the worked example. Done 2026-12-19.
   - [ ] Decide whether to ship a reusable guide program (steps from a file, marks, saved record) after a second repository has used the pattern. The only example today is a Tk script tied to one tool.
   - [x] Tell hardware adopters about the standard on the 1.58.0 bump: an item in the `TODO.md` of the 12 that drive a device, in their bump pull requests.
