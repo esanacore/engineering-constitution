@@ -30,6 +30,17 @@ function marker_of(k,  s) {
   match(s, /^([-*+]|[0-9]+[.)])/)
   return substr(s, 1, RLENGTH)
 }
+# Move line k right by some columns. Where its indentation or the gap after its
+# marker uses tabs, they become spaces, because a tab's width depends on where
+# it starts.
+function shift_right(k, by,  p, lead, mark) {
+  p = is_item(k) ? prefix_of(k) : lead_of(line[k])
+  if (index(p, "\t")) {
+    lead = lead_of(p); mark = is_item(k) ? marker_of(k) : ""
+    line[k] = sprintf("%*s%s%*s", columns(lead), "", mark, columns(p) - columns(lead) - length(mark), "") substr(line[k], length(p) + 1)
+  }
+  line[k] = sprintf("%*s", by, "") line[k]
+}
 # A line that ends a paragraph even with no blank line before it.
 function breaks(k) { return skip[k] || line[k] ~ /^ ? ? ?(#|```|~~~|<!--|\|)/ }
 function norm(s) { gsub(/[ \t]+/, " ", s); sub(/^ /, "", s); sub(/ $/, "", s); return tolower(s) }
@@ -133,11 +144,11 @@ END {
         break
       }
       stop = item_end(n); last = m + 0; c = content_of(n)
-      grown = length((last + 1) "") - length(last "")
       line[n] = lead_of(line[n]) (last + 1) delim substr(line[n], length(lead_of(line[n])) + length(m) + 1)
       # "9." became "10.": what is nested under it moves right with it.
-      for (j = n + 1; grown && j <= stop; j++)
-        if (!blank(line[j]) && indent_of(line[j]) >= c) line[j] = " " line[j]
+      grown = content_of(n) - c
+      for (j = n + 1; grown > 0 && j <= stop; j++)
+        if (!blank(line[j]) && indent_of(line[j]) >= c) shift_right(j, grown)
       renumbered++
     }
     if (!same) mark = (number + 1) delim

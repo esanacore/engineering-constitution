@@ -95,6 +95,12 @@ MD
 mkdir -p "$tmp/tabs"; printf '1. Anchor rule:\n\t- tab child\n\t\twrapped\n2. Second:\n\t- child\n-\tOther.\n' > "$tmp/tabs/AGENTS.md"
 run "$tmp/tabs"
 printf '1. Anchor rule:\n\t- tab child\n\t\twrapped\n2. %s\n3. Second:\n\t- child\n-\tOther.\n' "$rule" | diff - "$tmp/tabs/AGENTS.md" || fail "tab-indented children were split from their parent"
+# 99 to 100 moves the text after a tab by a whole tab stop; 9 to 10 by one column.
+mkdir -p "$tmp/tabwide" "$tmp/tabnine"
+printf '98. Anchor rule.\n99.\tSecond:\n\t- child\n\t\t- grandchild\n' > "$tmp/tabwide/AGENTS.md"; run "$tmp/tabwide"
+printf '98. Anchor rule.\n99. %s\n100.\tSecond:\n        - child\n            - grandchild\n' "$rule" | diff - "$tmp/tabwide/AGENTS.md" || fail "renumbering split tab-indented children from their parent"
+printf '8. Anchor rule.\n9. Second:\n\t-\tchild\n\t\twrapped\n' > "$tmp/tabnine/AGENTS.md"; run "$tmp/tabnine"
+printf '8. Anchor rule.\n9. %s\n10. Second:\n     -   child\n         wrapped\n' "$rule" | diff - "$tmp/tabnine/AGENTS.md" || fail "renumbering moved a tabbed child by the wrong width"
 mkdir -p "$tmp/tabitem"; printf -- '- Parent.\n\t-\tAnchor rule.\n\t-\tLast child.\n' > "$tmp/tabitem/AGENTS.md"
 run "$tmp/tabitem"
 [ "$(sed -n 3p "$tmp/tabitem/AGENTS.md")" = "$(printf '\t-\t%s' "$rule")" ] || { cat -A "$tmp/tabitem/AGENTS.md"; fail "a tab-indented item was not copied in style"; }

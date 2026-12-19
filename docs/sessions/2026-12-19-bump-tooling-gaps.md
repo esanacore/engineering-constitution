@@ -60,8 +60,9 @@ helper that adds a rule to the instruction files.
   reported a link as `MANUAL` when a real run would not. Both are fixed on
   `fix/rule-helper-tabs-and-links`, with tests that fail on the old code.
 - With the maintainer's approval, `patients-served` has its `regenerate:`
-  command on the fleet list, and pull requests add the drawings rule to the
-  five files.
+  command on the fleet list. Pull requests that added the drawings rule to
+  the five files were opened and then closed unmerged, because the
+  maintainer decided drawings are optional.
 
 ## Open Questions
 

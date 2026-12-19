@@ -16,7 +16,7 @@
 - [x] Teach `scripts/bump_adopters.sh` to run an adopter's own manifest regeneration after it rewrites version references. Done 2026-12-19: a fleet-list line may end in `regenerate: <command>`. Checked against a copy of `patients-served`, whose strict validation passes on the result.
   - [x] Add `regenerate: python3 scripts/generate_manifest.py` to the `patients-served` line of the maintainer's fleet list. Done 2026-12-19.
 - [x] Ship a tested helper that adds a new instruction-file rule across an adopter. Done 2026-12-19: `scripts/add_instruction_rule.sh`. Replayed on 29 adopters as they stood before the 1.57.0 rollout.
-  - [~] Pull requests opened 2026-12-19: add the drawings rule to the five files the 1.57.0 rollout missed, found by that replay: `.github/CONTRIBUTING.md` and `docs/HELP.md` in `ate-harness-demo` and `macbook-home-hub`, and `docs/HELP.md` in `gentle-table`.
+  - [x] The replay found five files in three adopters without the drawings rule. Not added: on 2026-12-19 the maintainer decided drawings are optional, so those pull requests were closed unmerged.
 - [ ] Take the CI runner pins off two adopters, carried over from the 1.56.0 rollout: move `AI-Process-Engineer`'s e2e job to `webkitgtk-webdriver`, and `MultiplatformTestApp` to a Gradle that runs on current JDKs.
 
 - [x] Session summaries in a searchable session log (ADR-0007): `docs/sessions/` (one file per session, index, template), Required Workflow steps 9–10 (consult) and 27 (write), `scripts/check_session_summaries.sh`, `scripts/find_sessions.sh`, the rule in every agent instruction file, the `Stop` hook, bootstrap, the compliance recommended tier, and `SECURITY.md`'s privacy rules. Follow-ups:

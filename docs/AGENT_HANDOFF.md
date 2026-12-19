@@ -25,10 +25,10 @@ kept; history lives in `docs/sessions/`, `CHANGELOG.md`, and the commit log):
 `bump_adopters.sh` can refresh an adopter's derived files, and
 `add_instruction_rule.sh` adds a rule to every instruction file (#127,
 merged, under `Unreleased`). Review found two defects in the helper, fixed
-on branch `fix/rule-helper-tabs-and-links`: tab-indented items, and links
-under `--dry-run`. The fleet list now names the `regenerate:` command for
-`patients-served`. Pull requests in `ate-harness-demo`, `macbook-home-hub`,
-and `gentle-table` add the drawings rule to the five files that lacked it.
+on branch `fix/rule-helper-tabs-and-links`: tab-indented items (including
+when a number gains a digit), and links under `--dry-run`. The fleet list now names the `regenerate:` command for
+`patients-served`. Three pull requests that added the drawings rule to
+adopters were closed unmerged: the maintainer decided drawings are optional.
 Summary: `docs/sessions/2026-12-19-bump-tooling-gaps.md`.
 
 **Known blockers:** none. `BrightBox-AI` is not on the fleet list (last seen
@@ -39,21 +39,18 @@ later; an older copy reads the `patients-served` line as one URL.
 
 ## Next Steps
 
-**Human action required:** steps 1, 2, and 3.
+**Human action required:** steps 1 and 2.
 
 1. [ ] **HUMAN** — Review and merge the pull request that carries this
    handoff.
    - **Why a human:** merging to `main` is the maintainer's decision.
    - **Done when:** the pull request is merged.
-2. [ ] **HUMAN** — Merge the three drawings-rule pull requests.
-   - **Why a human:** merges are the maintainer's decision.
-   - **Done when:** all three are merged.
-3. [ ] **HUMAN** — Decide whether `BrightBox-AI` joins the fleet list and is
+2. [ ] **HUMAN** — Decide whether `BrightBox-AI` joins the fleet list and is
    bumped to 1.58.0.
    - **Why a human:** the repository belongs to an organization, and the
      list is the maintainer's own file.
    - **Done when:** it is approved or declined.
-4. [ ] **AGENT** _(suggestion)_ — Update the stale 1.44.0 references in
+3. [ ] **AGENT** _(suggestion)_ — Update the stale 1.44.0 references in
    `AI-Process-Engineer`'s `memory/` files, and look into the flaky
    `gentle-table` end-to-end check.
-5. [ ] **AUTOMATED** — `tests.yml` runs on the pull request.
+4. [ ] **AUTOMATED** — `tests.yml` runs on the pull request.
