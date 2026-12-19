@@ -20,51 +20,49 @@ kept; history lives in `docs/sessions/`, `CHANGELOG.md`, and the commit log):
 
 ## Latest Handoff
 
-### Session: 2026-12-18 (Guided manual trials, ADR-0009, and release 1.58.0)
+### Session: 2026-12-19 (1.58.0 released, fleet bump opened)
 
-Pull request #123 merged the guided manual trial standard (`TESTING.md`,
-"Guided Manual Trials"; ADR-0009). The release pull request on branch
-`release/v1.58.0` bumps every version reference to 1.58.0 and dates the
-CHANGELOG section. The release is MINOR: a new standard and template, no
-checker, and nothing that can change an adopter's CI. Summary:
-`docs/sessions/2026-12-18-guided-manual-trials.md`.
+1.58.0 is released: pull request #124 merged, `v1.58.0` tagged on merge
+commit `4516e2d` and published as Latest, and `release-tag-alignment`
+passed. It carries the guided manual trial standard (ADR-0009). The fleet
+bump is open, not merged: one `constitution/bump-v1.58.0` pull request in
+each of the 30 listed repositories. The 12 that drive a device also get a
+`TODO.md` item about guided trials, and `patients-served` has its document
+manifest regenerated. `TESTING.md` now links to the worked example in
+`ch9329-cli`. Summary: `docs/sessions/2026-12-18-guided-manual-trials.md`.
 
-**Known blockers:** the release is not tagged or published until the pull
-request merges. Carried over from 1.57.0: `BrightBox-AI` is still on 1.56.0,
-and five adopters that hold CAD have no drawing set (`TODO.md`).
+**Known blockers:** none for the release. `ch9329-cli` pins 1.57.0 and is
+not on the fleet list, so this bump did not reach it. `BrightBox-AI` is not
+on the list either and was last seen on 1.56.0. Five adopters that hold CAD
+have no drawing set (`TODO.md`).
 
-**Context hints:** tag the merge commit by its SHA, not by name, and check
-it with `git show v1.58.0^{commit}:VERSION` (`docs/MEMORY.md`). The fleet
-list is `~/.config/engineering-constitution/adopters.txt`. The worked
-example, `scripts/guided_trial.py` in `ch9329-cli`, was uncommitted on
-2026-12-18, so `TESTING.md` does not link to it yet.
+**Context hints:** Dependabot also opens submodule bumps in some adopters;
+those are superseded by the bump pull requests. `patients-served` and
+`gentle-table` accept squash merges only (`docs/MEMORY.md`).
 
 ## Next Steps
 
 **Human action required:** steps 1, 2, and 4.
 
-1. [ ] **HUMAN** — Review and merge the 1.58.0 release pull request.
+1. [ ] **HUMAN** — Review and merge the pull request that carries this
+   handoff.
    - **Why a human:** merging to `main` is the maintainer's decision.
    - **Done when:** the pull request is merged.
-2. [ ] **HUMAN** — Say whether the agent tags `v1.58.0` on the merge commit
-   and publishes the GitHub Release, or do it yourself
-   _(blocked by step 1)_.
-   - **Why a human:** a tag and a published release cannot be taken back
-     cleanly, so the maintainer approves them.
-   - **Done when:** `gh release list` shows v1.58.0 as Latest and
-     `release-tag-alignment` passes.
-3. [ ] **AGENT** — Bump the fleet to 1.58.0 with `bump_adopters.sh`, and
-   add an open item about guided trials to each hardware adopter's
-   `TODO.md` _(blocked by step 2)_.
-4. [ ] **HUMAN** — Commit `scripts/guided_trial.py` in `ch9329-cli`, so the
-   standard can link to it as the worked example.
-   - **Why a human:** the owner approves every commit in that repository.
-   - **Done when:** the script is on that repository's `main`.
-5. [ ] **AGENT** — Link the worked example from `TESTING.md`
-   _(blocked by step 4)_.
-6. [ ] **AGENT** _(suggestion)_ — Fix the two bump-tooling gaps before the
-   fleet bump: manifest regeneration in `bump_adopters.sh`, and a tested
-   rule-insertion helper (`TODO.md`).
-7. [ ] **AUTOMATED** — `tests.yml` runs the suite and the self-governance
-   checks on the pull request; `release-tag-alignment` runs when the tag
-   lands.
+2. [ ] **HUMAN** — Approve merging the 30 fleet bump pull requests, or merge
+   them yourself.
+   - **Why a human:** merges are the maintainer's decision.
+   - **Done when:** the agent is told to merge, or the pull requests are
+     merged.
+3. [ ] **AGENT** — Merge the approved bump pull requests whose checks pass,
+   and report any that do not _(blocked by step 2)_.
+4. [ ] **HUMAN** — Decide whether `ch9329-cli` and `BrightBox-AI` join the
+   fleet list and are bumped to 1.58.0.
+   - **Why a human:** the list is the maintainer's own file, the owner
+     approves every commit in `ch9329-cli`, and `BrightBox-AI` belongs to an
+     organization.
+   - **Done when:** each is approved or declined.
+5. [ ] **AGENT** _(suggestion)_ — Fix the two bump-tooling gaps: manifest
+   regeneration in `bump_adopters.sh`, done by hand again this time, and a
+   tested rule-insertion helper (`TODO.md`).
+6. [ ] **AUTOMATED** — `tests.yml` runs on the pull request, and each
+   adopter's own CI runs on its bump.

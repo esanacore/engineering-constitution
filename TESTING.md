@@ -132,7 +132,9 @@ How it ties to the other standards:
 `templates/docs/MANUAL_TRIAL.md` is a starting point for the step list and
 the report. The framework does not ship a guide program: the guide depends on
 the device and the toolkit, so each repository writes its own, and keeps it
-small (`docs/adr/0009-guided-manual-trials.md`).
+small (`docs/adr/0009-guided-manual-trials.md`). The worked example is
+[`scripts/guided_trial.py` in `ch9329-cli`](https://github.com/esanacore/ch9329-cli/blob/main/scripts/guided_trial.py),
+a Tk guide for a keyboard and mouse pass-through window.
 
 ## Governance Tooling Must Be Tested
 
