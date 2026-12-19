@@ -72,7 +72,7 @@ stay non-executable and are not checkers in their own right:
 | `bootstrap_readme.sh`, `bootstrap_migrate.sh`, `bootstrap_report.sh`, `bootstrap_dependabot.sh` | `bootstrap.sh` | badge injection; seeding `TODO.md`/`CHANGELOG.md` from a project's existing backlog or release notes; the adoption report; one Dependabot entry per dependency manifest at the project root. |
 | `architecture_languages.sh`, `architecture_layers.sh`, `architecture_signals.sh` | `check_architecture.sh` | how each language spells imports and what it resolves them against; the declared layer table as a graph; advisory heuristics that never fail a build. |
 | `ci_annotations.sh` | every `check_*.sh` and `run_all_tests.sh` | the `ci_annotate` helper that prints GitHub Actions `::warning::` / `::error::` workflow commands when `GITHUB_ACTIONS=true`, and nothing otherwise. |
-| `instruction_files.sh`, `instruction_rule.awk` | The list of agent instruction files, shared by `check_instruction_templates.sh` and `add_instruction_rule.sh`, and the awk program that places a rule after a list item. |
+| `instruction_files.sh`, `instruction_rule.awk` | `check_instruction_templates.sh` and `add_instruction_rule.sh`; the awk program only by the latter | the list of agent instruction files; placing a rule after a whole list item |
 
 Each split follows the SRP guardrail in `ARCHITECTURE.md` — a file is separated
 because it changes for its own reason, never merely because it is long. Both
