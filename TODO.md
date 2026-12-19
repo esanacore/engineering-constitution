@@ -3,7 +3,7 @@
 ## Features
 
 - [x] Draw a plate for each adopter on the 1.57.0 fleet bump, which carries the drawings standard (ADR-0008). Done 2026-12-13 for the 18 repositories then on the fleet list and 2026-12-14 for the 12 added to it: each carries a plate, a key, a README pointer, and the drawings rule in their instruction files, merged with the pin.
-- [ ] Finish bringing the fleet up to date. Thirteen repositories that pin the constitution were not on the list for the 1.57.0 bump; 12 were added and bumped on 2026-12-14. Still open: `BrightBox-AI` (an organization's repository, still on 1.56.0, the maintainer's decision); drawing sets for the five adopters that hold CAD and have none (`benchloupe`, `heliorover`, `lightkeeper`, `overwatch`, `string-lights-controller`); and a check that compares the list with the repositories that carry the submodule, which would have caught the gap.
+- [ ] Finish bringing the fleet up to date. Thirteen repositories that pin the constitution were not on the list for the 1.57.0 bump; 12 were added and bumped on 2026-12-14. Still open: `BrightBox-AI` (an organization's repository, still on 1.56.0, the maintainer's decision); and a check that compares the list with the repositories that carry the submodule, which would have caught the gap.
 - [x] Add guided manual trials to the testing standard (ADR-0009): `TESTING.md` "Guided Manual Trials", pointers in `AI_WORKFLOW.md`, `templates/docs/MANUAL_TRIAL.md`. Follow-ups:
   - [x] Cut 1.58.0 so adopters can pin it. Tagged and published 2026-12-19.
   - [x] Bump the fleet to 1.58.0. Done 2026-12-19: the 30 repositories then on the list merged and pinned to `4516e2d`.
@@ -17,6 +17,9 @@
   - [x] Add `regenerate: python3 scripts/generate_manifest.py` to the `patients-served` line of the maintainer's fleet list. Done 2026-12-19.
 - [x] Ship a tested helper that adds a new instruction-file rule across an adopter. Done 2026-12-19: `scripts/add_instruction_rule.sh`. Replayed on 29 adopters as they stood before the 1.57.0 rollout.
   - [x] The replay found five files in three adopters without the drawings rule. Not added: on 2026-12-19 the maintainer decided drawings are optional, so those pull requests were closed unmerged.
+- [x] Make drawings optional and add the `project-visuals` skill (ADR-0010). Done 2026-12-19. Follow-ups:
+  - [ ] Release it, then carry the optional wording into adopters' instruction files on that fleet bump; they still say every repository carries a plate. `add_instruction_rule.sh` only inserts, so the bump needs a replace step.
+  - [ ] `gentle-table`, `pretty-fast-ethernet`, and `whisker-and-wrench` declare layers whose folders do not exist (found by `project_facts.sh`). Correct the tables or create the folders.
 - [ ] Take the CI runner pins off two adopters, carried over from the 1.56.0 rollout: move `AI-Process-Engineer`'s e2e job to `webkitgtk-webdriver`, and `MultiplatformTestApp` to a Gradle that runs on current JDKs.
 
 - [x] Session summaries in a searchable session log (ADR-0007): `docs/sessions/` (one file per session, index, template), Required Workflow steps 9–10 (consult) and 27 (write), `scripts/check_session_summaries.sh`, `scripts/find_sessions.sh`, the rule in every agent instruction file, the `Stop` hook, bootstrap, the compliance recommended tier, and `SECURITY.md`'s privacy rules. Follow-ups:

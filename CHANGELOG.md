@@ -6,7 +6,22 @@ This project follows semantic versioning.
 
 ## Unreleased
 
+### Changed
+
+- **Drawings are optional (ADR-0010).** No repository needs a plate or a
+  drawing set. `docs/drawings` leaves the recommended tier of
+  `check_compliance.sh`, `check_drawings.sh` checks only what is there, and
+  bootstrap installs the plate scaffold only with `--drawings`. The
+  instruction files say so. Plates adopters already have can stay or go.
+
 ### Added
+
+- **The `project-visuals` skill (ADR-0010).** Draws accurate pictures of a
+  project from its own files, with a source for everything shown.
+  `scripts/project_facts.sh` reads the facts and draws layers, services, and
+  requirements by status in Mermaid. `scripts/check_visual_sources.sh`
+  follows the sources, warning by default. Visuals live in `docs/visuals/`
+  and are optional.
 
 - `TESTING.md`, "Guided Manual Trials", links to a worked example: the guide
   script in `ch9329-cli`.

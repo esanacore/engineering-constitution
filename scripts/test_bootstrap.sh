@@ -96,10 +96,6 @@ test_new_project() {
   [ -f "docs/MEMORY.md" ] || { echo "FAIL: MEMORY.md missing"; exit 1; }
   [ -f "docs/sessions/README.md" ] || { echo "FAIL: docs/sessions/README.md missing"; exit 1; }
   [ -f "docs/sessions/TEMPLATE.md" ] || { echo "FAIL: docs/sessions/TEMPLATE.md missing"; exit 1; }
-  [ -f "docs/drawings/README.md" ] || { echo "FAIL: docs/drawings/README.md missing"; exit 1; }
-  [ -f "docs/drawings/plate.svg" ] || { echo "FAIL: docs/drawings/plate.svg missing"; exit 1; }
-  grep -q "constitution-plate-template-placeholder" docs/drawings/plate.svg || { echo "FAIL: plate scaffold missing its template placeholder marker"; exit 1; }
-  grep -qi "not a patent" docs/drawings/plate.svg || { echo "FAIL: plate scaffold does not say it is not a patent"; exit 1; }
   grep -q 'constitution/scripts/find_sessions.sh' docs/sessions/README.md || { echo "FAIL: session log index does not point at the adopter-side search helper"; exit 1; }
   [ -f "docs/ARCHITECTURE.md" ] || { echo "FAIL: ARCHITECTURE.md missing"; exit 1; }
   [ -f "demo.html" ] || { echo "FAIL: demo.html missing"; exit 1; }
@@ -487,7 +483,20 @@ test_product_discovery() {
   [ -f "$project_path/.constitution-bootstrap/templates/docs/discovery/BRIEF.md" ] || { echo 'FAIL: missing discovery merge template'; exit 1; }
 }
 
+test_optional_drawings() {
+  echo "Testing that the drawings scaffold is installed only when asked for..."
+  project_path="$test_dir/drawings-project"
+  make_repo "$project_path"
+  "$bootstrap_script" "$project_path" "$constitution_url" >/dev/null
+  [ ! -e "$project_path/docs/drawings" ] || { echo "FAIL: docs/drawings installed without --drawings"; exit 1; }
+  "$bootstrap_script" --drawings "$project_path" "$constitution_url" >/dev/null
+  [ -f "$project_path/docs/drawings/README.md" ] || { echo "FAIL: --drawings did not install the key"; exit 1; }
+  grep -q "constitution-plate-template-placeholder" "$project_path/docs/drawings/plate.svg" || { echo "FAIL: plate scaffold missing its template placeholder marker"; exit 1; }
+  grep -qi "not a patent" "$project_path/docs/drawings/plate.svg" || { echo "FAIL: plate scaffold does not say it is not a patent"; exit 1; }
+}
+
 # Run tests
+test_optional_drawings
 test_product_discovery
 test_new_project
 test_libraries_are_tracked

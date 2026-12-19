@@ -23,7 +23,7 @@ Before beginning implementation, agents write or update `docs/SESSION_PLAN.md` w
 
 Before planning, agents also consult the **session log** in `docs/sessions/`: they read the newest rows of its index and search it for the task's topic (`bash constitution/scripts/find_sessions.sh <keyword>...`), so that what an earlier session was asked, decided, and learned is found rather than rediscovered. Before completing, they add their own summary — request, conversational context, decisions and reasoning, discoveries, outcome — and list it in the index. Summaries are never transcripts and never carry secrets. See `DOCUMENTATION.md`'s "Session Summaries" section and `AI_WORKFLOW.md`'s section of the same name.
 
-Every adopting repository also carries a **plate** in `docs/drawings/`: its parts drawn in the manner of an antique patent drawing, with a numbered key. Bootstrap installs a scaffold (`plate.svg`, `README.md`) to fill in. A repository with a physical component also carries a dimensioned drawing set generated from its CAD. See `DOCUMENTATION.md`, "Drawings"; `bash constitution/scripts/check_drawings.sh .` checks the mechanical half.
+Pictures are optional. To get accurate diagrams from data the project already has, use the `project-visuals` skill or run `bash constitution/scripts/project_facts.sh --output docs/visuals/project.md .` (`DOCUMENTATION.md`, "Project Visuals"). To add a patent-style **plate**, bootstrap with `--drawings`; see `DOCUMENTATION.md`, "Drawings".
 
 ## Using the Constitution in Your IDE
 
@@ -255,7 +255,7 @@ agent in CI-adjacent workflows.
 
 ## Agent Skills
 
-The framework ships 27 agent skills under `skills/`, one directory per skill
+The framework ships 28 agent skills under `skills/`, one directory per skill
 with a `SKILL.md` (YAML front matter `name` + `description`, then the
 instructions). Each one executes a constitution rule autonomously — running
 the secrets sweep before completion, scaffolding a threat model when a trust

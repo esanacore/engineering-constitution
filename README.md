@@ -15,7 +15,7 @@ Each project includes this repository as a `constitution/` Git submodule alongsi
 
 <p align="center"><a href="docs/drawings/README.md"><img src="docs/drawings/plate.svg" alt="The Engineering Constitution drawn as an apparatus, in the manner of an antique patent plate" width="460"></a></p>
 
-*The framework's plate: the constitution drawn as a machine, with a numbered [key](docs/drawings/README.md). Every adopting repository carries one, and a repository with a physical component also carries a dimensioned drawing set generated from its CAD (`DOCUMENTATION.md`, "Drawings"; ADR-0008). It is a decorative plate, not a patent.*
+*The framework's plate: the constitution drawn as a machine, with a numbered [key](docs/drawings/README.md). Plates are optional for adopters (`DOCUMENTATION.md`, "Drawings"). It is a decorative plate, not a patent.*
 
 ## Quick Start
 
@@ -108,7 +108,7 @@ workflow), and `INTEGRATION.md` (adopting it in a project). The roadmap is
 - `RELEASES.md`: Release and changelog standards.
 - `TODO_GUIDELINES.md`: TODO.md structure and maintenance rules.
 - `KNOWLEDGE_SOURCES.md`: How to drop in book/reference sources and turn them into agent-consumable summaries via `sources/`.
-- `skills/`: 27 built-in agent skills — validated by `scripts/check_skills.sh`; see `INTEGRATION.md`'s "Agent Skills" for how each tool loads them.
+- `skills/`: 28 built-in agent skills — validated by `scripts/check_skills.sh`; see `INTEGRATION.md`'s "Agent Skills" for how each tool loads them.
 - [Guided product discovery](docs/PRODUCT_DISCOVERY.md): optional interviews, contributor read-back, revision-bound review, and comparative pilot records. Bootstrap with `--product-discovery`; try the [synthetic walkthrough](examples/product-discovery/README.md). Structural checks do not certify product quality or human approval.
 - `templates/`: Files to copy into projects.
 - `templates/docs/PRODUCT_REQUIREMENTS.md`: Optional product requirements template.
@@ -121,7 +121,7 @@ workflow), and `INTEGRATION.md` (adopting it in a project). The roadmap is
 - `templates/docs/MANUAL_TRIAL.md`: Step list and report for a guided manual trial, copied per trial into `docs/trials/` by repositories that need one (see `TESTING.md` "Guided Manual Trials" and `docs/adr/0009-guided-manual-trials.md`).
 - `templates/.github/pull_request_template.md` and `templates/.github/CODEOWNERS`: Installed by bootstrap so every pull request carries the Completion Checklist and the trivial-change declaration, and code ownership is a host-enforced setting rather than a memory.
 - `templates/demo.html`: Single-file demo-page scaffold installed into every adopter; product-facing repositories fill it in and publish it (see `DOCUMENTATION.md` "Demo Page" and `docs/adr/0002-demo-page-requirement.md`).
-- `templates/docs/drawings/`: The plate scaffold (`plate.svg`: paper, hand-drawn line filter, and a starting figure to replace) and its key (`README.md`), installed into every adopter. Every repository draws its parts as a patent-style plate; a repository with a physical component also links a drawing set generated from its CAD (see `DOCUMENTATION.md` "Drawings" and `docs/adr/0008-drawings-and-the-plate.md`).
+- `templates/docs/drawings/`: Optional plate scaffold (`plate.svg`: paper, hand-drawn line filter, and a starting figure to replace) and its key (`README.md`), installed only by `bootstrap.sh --drawings` (see `DOCUMENTATION.md` "Drawings" and `docs/adr/0010-optional-drawings-and-project-visuals.md`).
 - `pitch-deck.html`: Self-contained consulting pitch deck (fullscreen; print to PDF) — positions Eric as an AI-native forward-deployed engineer and harness expert, with the constitution as the system he installs on engagement.
 - `examples/sample-project/`: Example project layout.
 - `examples/OPERATIONS.example.md`: Fully worked `docs/OPERATIONS.md` runbook for a deployed service.
@@ -130,7 +130,9 @@ workflow), and `INTEGRATION.md` (adopting it in a project). The roadmap is
 - `scripts/run_all_tests.sh`: The framework's own "Full suite" — runs every `scripts/test_*.sh` and names each failing suite; run in CI by `.github/workflows/tests.yml` alongside a `self-governance` job that turns the shipped checkers on this repository.
 - `scripts/check_instruction_templates.sh`: Reference checker that verifies every agent instruction file present (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, the Solon agent, ...) carries the same guidance anchors, so a rule added to one vendor file is not silently missing from another.
 - `scripts/check_demo_page.sh`: Reference checker that verifies `demo.html` meets the mechanical half of `DOCUMENTATION.md`'s "Demo Page" standard — no remote resource loads, scripts and styles inline, no build-output references, no localhost/private-network URLs, linked from `README.md`.
-- `scripts/check_drawings.sh`: Reference checker for the mechanical half of `DOCUMENTATION.md`'s "Drawings" standard — `docs/drawings/plate.svg` exists, is no longer the template, says it is not a patent, and loads nothing from the network; the key in `docs/drawings/README.md` lists at least three numerals and every one appears on the plate; `README.md` points at `docs/drawings/`; and a repository that holds CAD links a drawing set that exists. Warn by default, `--strict` to enforce.
+- `scripts/check_drawings.sh`: Reference checker for the mechanical half of `DOCUMENTATION.md`'s "Drawings" standard. Drawings are optional, so it checks only what is there: a plate is filled in, says it is not a patent, loads nothing from the network, and matches its key; `README.md` points at `docs/drawings/`; and a linked drawing set exists and is complete. Warn by default, `--strict` to enforce.
+- `scripts/project_facts.sh`: Reads what a project records about itself (layers, services, requirements, dependencies, workflows, CAD), each fact with its file and line, and with `--output` draws the first three as Mermaid diagrams. Used by the `project-visuals` skill.
+- `scripts/check_visual_sources.sh`: Reference checker for `DOCUMENTATION.md`'s "Project Visuals" standard: everything shown in `docs/visuals/` names a project file that exists, and generated pages are current. Visuals are optional. Warn by default, `--strict` to enforce.
 - `scripts/check_next_steps.sh`: Reference checker that verifies a handoff (default `docs/AGENT_HANDOFF.md`) or a pull request body (`--file -`) ends with a well-formed Next Steps procedure — numbered checklist, every step tagged HUMAN/AGENT/AUTOMATED, every human-only step named up front and described (`AI_WORKFLOW.md`, "Next Steps Procedure"; ADR-0005).
 - `scripts/check_readme.sh`: Reference checker for the mechanical half of `DOCUMENTATION.md`'s README standard — fenced command blocks come with a supported-platforms statement and mention Windows and macOS (as supported or unsupported); `<details>` blocks have the blank lines the renderer needs, are not nested or left open, say what is inside, and hold no headings; a PowerShell or cmd Windows block uses no POSIX shell commands (a Git Bash block is a bash block). `--file` points it at `docs/SETUP.md` and friends.
 - `scripts/next_steps_hook.sh`: Claude Code `SessionStart`/`Stop` hook (registered in `templates/.claude/settings.json` and this repository's `.claude/settings.json`). When a session that made commits tries to end without updating `docs/AGENT_HANDOFF.md`, with a malformed Next Steps procedure, or with a final reply that has no Next Steps section, it blocks the stop once and tells the agent what is missing.
@@ -199,7 +201,7 @@ engineering-constitution/
 │   └── lib/                              ← Concern-scoped libraries sourced by bootstrap.sh
 ├── examples/                             ← A worked sample-project layout + OPERATIONS.example.md
 ├── sources/                              ← Book/reference sources distilled into agent-consumable summaries
-├── skills/                               ← 27 built-in agent skills, including optional product discovery
+├── skills/                               ← 28 built-in agent skills, including optional product discovery
 ├── mcp-server/                           ← MCP server exposing constitution docs/sources as resources
 └── wiki/                                 ← This repo's own wiki (Home + Getting Started, Bootstrap Script, Governance Checkers, ...)
 ```

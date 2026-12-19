@@ -10,13 +10,15 @@ else
 fi
 
 # Verify the mechanical half of DOCUMENTATION.md's "Drawings" standard
-# (ADR-0008). check_compliance.sh can only see that docs/drawings/ exists; a
-# plate that is still the template, loads a font from the network, shows
-# numbers nobody explains, or sits unlinked passes that check and still fails
-# the standard.
+# (ADR-0008). Drawings are optional (ADR-0010): a repository with none, or with
+# a plate and no drawing set, or the other way round, has no finding for what
+# it leaves out. What it does carry is checked, because a plate that is still
+# the template, loads a font from the network, or shows numbers nobody
+# explains is worse than no plate.
 #
 # What is checked:
-#   plate        docs/drawings/plate.svg is missing or is not an SVG document.
+#   plate        docs/drawings/plate.svg is not an SVG document, or is missing
+#                although docs/drawings/README.md carries a key for it.
 #   placeholder  The plate is still the shipped template.
 #   disclaimer   The plate does not say it is not a patent. A drawing in the
 #                style of a patent plate, carrying an inventor's name, must
@@ -24,14 +26,14 @@ fi
 #   remote       The plate loads something from the network (an http(s) or
 #                protocol-relative URL in href, src, or url(...)). Namespace
 #                declarations (xmlns) are not loads.
-#   key          docs/drawings/README.md is missing, lists fewer than three
+#   key          There is a plate and docs/drawings/README.md is missing, lists fewer than three
 #                reference numerals in the table under its "Key" heading,
 #                or lists a numeral the plate does not show.
 #   readme       README.md does not point at docs/drawings/.
 #   physical     The repository holds CAD (.scad, .step, .stp, .stl, .3mf,
-#                .FCStd, .f3d, .sldprt, .sldasm, .ipt, .iam) but
-#                docs/drawings/README.md has no "Drawing set" section linking
-#                at least one drawing file (.svg or .pdf) that exists.
+#                .FCStd, .f3d, .sldprt, .sldasm, .ipt, .iam) and
+#                docs/drawings/README.md has a "Drawing set" section that links
+#                drawing files (.svg or .pdf), none of which exists.
 #   titleblock   A linked SVG sheet of the drawing set has no title-block
 #                field for revision, scale, units, date, or sheet number.
 #   detail       The linked SVG sheets, taken together, show no section view,
@@ -66,15 +68,14 @@ Usage:
 
 Description:
   Check <project-root>/docs/drawings against DOCUMENTATION.md's "Drawings"
-  standard: a patent-style plate (plate.svg) that is filled in, says it is
-  not a patent, and loads nothing from the network; a numbered key in
-  docs/drawings/README.md whose numerals all appear on the plate; a pointer
-  from README.md; and, where the repository holds CAD, a "Drawing set"
-  section linking drawing files that exist, each SVG sheet carrying a title
-  block and the set carrying a section, a parts list, and material, tolerance
-  and projection notes. A repository without
-  docs/drawings has nothing to verify (whether it needs one is
-  check_compliance.sh's question).
+  standard. Drawings are optional, so nothing is reported for a plate or a
+  drawing set the repository does not have. A plate (plate.svg) must be
+  filled in, say it is not a patent, load nothing from the network, and have
+  a numbered key in docs/drawings/README.md whose numerals all appear on it.
+  Where the repository holds CAD, a "Drawing set" section must link files
+  that exist, each SVG sheet carrying a title block and the set carrying a
+  section, a parts list, and material, tolerance and projection notes.
+  README.md must point at docs/drawings/.
 
 Arguments:
   project-root   Repository root. Default: current directory.
@@ -126,7 +127,7 @@ report() {
 
 plate_ok=false
 if [ ! -f "$plate" ]; then
-  report plate "docs/drawings/plate.svg is missing"
+  : # Optional. A key with no plate is reported below.
 elif ! grep -q '<svg' "$plate"; then
   report plate "docs/drawings/plate.svg is not an SVG document"
 else
@@ -159,7 +160,9 @@ fi
 # The key: table rows whose first cell is a number.
 numerals=""
 if [ ! -f "$key" ]; then
-  report key "docs/drawings/README.md is missing (it holds the plate's numbered key)"
+  if [ -f "$plate" ]; then
+    report key "docs/drawings/README.md is missing (it holds the plate's numbered key)"
+  fi
 else
   # Rows of the table under the "Key" heading (any level), up to the next
   # heading of the same or a higher level. Other tables in the file, such as
@@ -175,7 +178,11 @@ else
     }
   ' "$key" | sort -n -u || true)
   count=$(printf '%s\n' "$numerals" | grep -c . || true)
-  if [ "$count" -lt 3 ]; then
+  if [ ! -f "$plate" ]; then
+    if [ "$count" -gt 0 ]; then
+      report plate "docs/drawings/plate.svg is missing, but docs/drawings/README.md carries a key for it"
+    fi
+  elif [ "$count" -lt 3 ]; then
     report key "docs/drawings/README.md lists $count reference numeral(s) under its \"Key\" heading; a plate needs at least 3"
   elif [ "$plate_ok" = "true" ]; then
     while IFS= read -r n; do
@@ -205,6 +212,7 @@ cad=$(find "$root" \
 if [ -n "$cad" ]; then
   cad_rel=${cad#"$root"/}
   set_ok=false
+  linked=false
   sheets=()
   if [ -f "$key" ]; then
     # Links inside the "Drawing set" section (any heading level), up to the
@@ -232,6 +240,7 @@ if [ -n "$cad" ]; then
           case "$target" in
             http://*|https://*) continue ;;
           esac
+          linked=true
           if [ -f "$dir/$target" ]; then
             set_ok=true
             case "$target" in
@@ -242,8 +251,8 @@ if [ -n "$cad" ]; then
       esac
     done <<< "$links"
   fi
-  if [ "$set_ok" = "false" ]; then
-    report physical "CAD found ($cad_rel) but docs/drawings/README.md has no \"Drawing set\" section linking a drawing file (.svg or .pdf) that exists"
+  if [ "$linked" = "true" ] && [ "$set_ok" = "false" ]; then
+    report physical "CAD found ($cad_rel) and docs/drawings/README.md links a drawing set, but no linked drawing file (.svg or .pdf) exists"
   fi
 
   # The floor on detail. SVG sheets are text, so the words a complete set must
@@ -307,11 +316,11 @@ if [ -n "$cad" ]; then
 fi
 
 if [ "$findings" -eq 0 ]; then
-  if [ -n "$cad" ]; then
-    echo "  OK       plate, key, README pointer, and a drawing set for the physical component"
-  else
-    echo "  OK       plate, key, and README pointer"
+  [ "$plate_ok" = "false" ] || echo "  OK       plate and key"
+  if [ -n "$cad" ] && [ "$set_ok" = "true" ]; then
+    echo "  OK       a drawing set for the physical component"
   fi
+  echo "  OK       README pointer"
   echo
   echo "docs/drawings meets the mechanical Drawings checks."
   exit 0

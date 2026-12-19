@@ -64,9 +64,14 @@ out=$("$checker" --strict "$tmp/none") || fail "no docs/drawings should exit 0"
 grep -q 'nothing to verify' <<< "$out" || { echo "$out"; fail "expected the nothing-to-verify note"; }
 echo "PASS"
 
-echo "Test 3: a missing plate, and a plate that is not SVG"
+echo "Test 3: a key whose plate is missing, and a plate that is not SVG"
 make_repo "$tmp/noplate"; rm "$tmp/noplate/docs/drawings/plate.svg"
-expect_finding "$tmp/noplate" "plate: docs/drawings/plate.svg is missing" "missing plate"
+expect_finding "$tmp/noplate" "plate: docs/drawings/plate.svg is missing, but" "key without its plate"
+# Drawings are optional: no plate and no key for one is not a finding.
+make_repo "$tmp/noneeded" "" "# Drawings
+
+A wiring sketch lives here."; rm "$tmp/noneeded/docs/drawings/plate.svg"
+"$checker" --strict "$tmp/noneeded" >/dev/null || fail "a repository with no plate failed --strict"
 make_repo "$tmp/notsvg" "just some text that is not a patent drawing"
 expect_finding "$tmp/notsvg" "plate: docs/drawings/plate.svg is not an SVG document" "non-SVG plate"
 echo "PASS"
@@ -131,10 +136,10 @@ make_repo "$tmp/noreadme"; rm "$tmp/noreadme/README.md"
 expect_finding "$tmp/noreadme" "readme: no README.md to point at docs/drawings/ from" "no README.md"
 echo "PASS"
 
-echo "Test 9: CAD in the repository calls for a drawing set"
+echo "Test 9: a drawing set is optional, and one that is linked must exist"
 make_repo "$tmp/cad"
 mkdir -p "$tmp/cad/hardware"; : > "$tmp/cad/hardware/case.scad"
-expect_finding "$tmp/cad" "physical: CAD found (hardware/case.scad)" "CAD without a drawing set"
+"$checker" --strict "$tmp/cad" >/dev/null || fail "CAD without a drawing set failed --strict"
 # A section that links a file that does not exist is still a finding.
 make_repo "$tmp/cadmissing" "" "$good_key
 
@@ -157,7 +162,8 @@ Coming soon.
 - [Sheet 1](sheet1.svg)"
 : > "$tmp/cadoutside/docs/drawings/sheet1.svg"
 mkdir -p "$tmp/cadoutside/hardware"; : > "$tmp/cadoutside/hardware/case.stl"
-expect_finding "$tmp/cadoutside" "physical: CAD found (hardware/case.stl)" "link outside the Drawing set section"
+out=$("$checker" --strict "$tmp/cadoutside") || { echo "$out"; fail "a Drawing set section with no links yet failed --strict"; }
+grep -q 'a drawing set for' <<< "$out" && { echo "$out"; fail "a link outside the section counted as a drawing set"; }
 # The real thing: a section linking a sheet that exists, in a subdirectory or elsewhere in the repository.
 make_repo "$tmp/cadok" "" "$good_key
 

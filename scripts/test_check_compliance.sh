@@ -24,7 +24,7 @@ trap cleanup EXIT
 # outside the repository root.
 make_compliant_repo() {
   dest=$1
-  mkdir -p "$dest/docs/adr" "$dest/docs/sessions" "$dest/docs/drawings" "$dest/constitution" "$dest/.github"
+  mkdir -p "$dest/docs/adr" "$dest/docs/sessions" "$dest/constitution" "$dest/.github"
   for f in README.md CHANGELOG.md TODO.md AGENTS.md VERSION; do
     echo "placeholder" > "$dest/$f"
   done
@@ -69,7 +69,8 @@ echo "$output" | grep -q "OK       docs/SESSION_PLAN.md" || { echo "FAIL(1): doc
 echo "$output" | grep -q "OK       docs/MEMORY.md" || { echo "FAIL(1): docs/MEMORY.md not reported OK"; exit 1; }
 echo "$output" | grep -q "OK       docs/ENV_VARS.md" || { echo "FAIL(1): docs/ENV_VARS.md not reported OK"; exit 1; }
 echo "$output" | grep -q "OK       docs/sessions" || { echo "FAIL(1): docs/sessions not reported OK"; exit 1; }
-echo "$output" | grep -q "OK       docs/drawings" || { echo "FAIL(1): docs/drawings not reported OK"; exit 1; }
+# Drawings are optional (ADR-0010): this repository has none, and that is not reported.
+case "$output" in *docs/drawings*) echo "FAIL(1): the absence of docs/drawings was reported"; exit 1 ;; esac
 echo "SUCCESS(1): fully compliant repository passes."
 
 # ---------------------------------------------------------------------------

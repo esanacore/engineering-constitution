@@ -75,7 +75,8 @@ Repositories should also include:
 - docs/SESSION_PLAN.md for crash-recovery session planning
 - docs/MEMORY.md for user-discretionary project memory (learnings, preferences, decisions)
 - docs/sessions/ for the session log (one summary per session: request, context, decisions, discoveries, outcome)
-- docs/drawings/ for the plate (every repository) and the drawing set (repositories with a physical component); see "Drawings" below
+- docs/drawings/ (optional) for a patent-style plate or a dimensioned drawing set; see "Drawings" below
+- docs/visuals/ (optional) for diagrams drawn from project data; see "Project Visuals" below
 - API documentation
 - Wiki content when appropriate
 
@@ -221,7 +222,7 @@ For each meaningful change, review whether updates are needed for:
 - Product requirements
 - Requirements traceability matrix
 - Demo page (`demo.html`) for product-facing repositories
-- Drawings (`docs/drawings/`): the plate and its key, and the drawing set where there is a physical component
+- Drawings (`docs/drawings/`) and project visuals (`docs/visuals/`), where the repository has any
 - Test plan and coverage records
 - OTS software inventory (when dependencies were added, removed, or upgraded)
 - Environment contract (when environment variables were added or removed)
@@ -511,11 +512,13 @@ says so from one that does not.
 ## Drawings
 
 A README says what a project is. A demo page shows it working. A drawing shows
-what it is made of. Every adopting repository carries a **plate**: one page
-that draws the project's parts and how they connect. A repository with a
-physical component also carries a **drawing set**: dimensioned drawings
-someone could build from. Both live under `docs/drawings/`, and ADR-0008
-records why.
+what it is made of. **Drawings are optional** (ADR-0010). No repository needs
+one, and no checker or reviewer reports that one is missing. There are two
+kinds, both under `docs/drawings/`: a **plate**, one decorative page that
+draws the project's parts and how they connect, and a **drawing set**,
+dimensioned drawings someone could build a physical component from. What
+follows applies to a repository that chooses to carry one. For a plain,
+accurate diagram, see "Project Visuals" instead.
 
 ### The Plate
 
@@ -564,8 +567,8 @@ non-technical stakeholder will stop and read.
 ### The Drawing Set
 
 A repository with a physical component (printed, machined, moulded, or
-assembled parts) also carries a drawing set, complete enough that a
-mechanical engineer could review the design from it.
+assembled parts) may carry a drawing set. One that does makes it complete
+enough that a mechanical engineer could review the design from it.
 
 **Generated from the CAD, never drawn by hand.** A script in the repository
 reads the model and writes the sheets, so a dimension on a sheet cannot
@@ -662,23 +665,48 @@ advice.
 
 ### Checking and Rollout
 
-`scripts/check_drawings.sh` checks the mechanical half: the plate exists, is
-filled in, says it is not a patent, and loads nothing from the network; the
-key lists at least three numerals and every one is on the plate; `README.md`
-points at `docs/drawings/`; and a repository that holds CAD links a drawing
-set that exists, whose SVG sheets each carry a title block and which, taken
-together, show a section, a parts list, and material, tolerance, and
-projection notes. Whether the figure is true stays with human review, and
+`scripts/check_drawings.sh` checks the mechanical half of what is there. A
+plate is filled in, says it is not a patent, and loads nothing from the
+network; its key lists at least three numerals and every one is on the
+plate. `README.md` points at `docs/drawings/`. Where a repository with CAD
+links a drawing set, the set exists, its SVG sheets each carry a title block,
+and together they show a section, a parts list, and material, tolerance, and
+projection notes. A plate or a set that is absent is not a finding. Whether the figure is true stays with human review, and
 the finer floor on detail stays with the repository's own tests.
 
-The drawings belong to the documentation workflow, not to a gate. They are
-on the Documentation Review Checklist and in every agent's instructions, and
-`docs/drawings` sits in the recommended tier of `check_compliance.sh`, so its
-absence is a warning. There is no plan to make it a required entry.
+`docs/drawings` is in no tier of `check_compliance.sh`. Bootstrap installs the
+plate scaffold only when asked, with `--drawings`. Where drawings exist, they
+are on the Documentation Review Checklist like any other document.
 
 The framework's own plate (`docs/drawings/plate.svg`) and the sample
 project's (`examples/sample-project/docs/drawings/`) are the worked examples
 for a repository with no physical component.
+
+## Project Visuals
+
+A diagram drawn from memory looks exactly like one drawn from data. A project
+visual is the second kind: a picture of the project in which everything shown
+names the file it came from. Visuals are optional, live in `docs/visuals/`,
+and are drawn when they answer a reader's question. The `project-visuals`
+skill walks an agent through one.
+
+- **Generated where the data exists.** `scripts/project_facts.sh` reads the
+  Layer Boundaries table, compose files, the traceability matrix, the OTS
+  inventory, workflows, and CAD files. With `--output docs/visuals/project.md`
+  it draws the layers, the services, and the requirements by status in
+  Mermaid. Nobody edits that page; it is run again when the data changes.
+- **Drawn by hand elsewhere, from files that were read.** Nothing goes in
+  because it is probably there. A planned part is dashed and its source is
+  `planned`.
+- **A Sources table under every visual.** One row for each thing shown: its
+  name, then a file and text that file contains.
+- **Safe to publish.** `SECURITY.md` applies: no secrets, internal hosts, or
+  personal data.
+
+`scripts/check_visual_sources.sh` follows every source, and reports a box with
+no source, a row for something not shown, and a generated page that is out of
+date. It warns by default; `--strict` enforces. Whether an arrow is right
+stays with human review.
 
 ## Code Snippets in Rendered Documentation
 
@@ -864,7 +892,8 @@ a "major design change" for every adopter at once and gets an ADR in
 
 ADR-0001 (the wiki), ADR-0002 (the demo page), ADR-0003 (compatibility
 policy), ADR-0004 (the proportionate workflow), ADR-0005 (the Next Steps
-procedure), ADR-0007 (session summaries), and ADR-0008 (drawings) are the worked examples. Earlier decisions of this
+procedure), ADR-0007 (session summaries), ADR-0008 (drawings), and ADR-0010 (which made them optional) are the worked
+examples. Earlier decisions of this
 kind — the root relocation in 1.38.0, the required critique pass in 1.45.0,
 the reading-order scoping in 1.46.0 — shipped without one, which is the
 reason this rule now exists.

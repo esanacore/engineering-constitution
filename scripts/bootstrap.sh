@@ -11,7 +11,7 @@ set -euo pipefail
 usage() {
   cat <<'USAGE'
 Usage:
-  bootstrap.sh [--force] [--product-discovery] [--agents=<list>] <project-path> <constitution-repository-url>
+  bootstrap.sh [--force] [--product-discovery] [--drawings] [--agents=<list>] <project-path> <constitution-repository-url>
 
 Description:
   Initialize an existing Git repository with Eric's Engineering Constitution.
@@ -57,8 +57,6 @@ Creates or installs:
   - docs/MEMORY.md
   - docs/sessions/README.md
   - docs/sessions/TEMPLATE.md
-  - docs/drawings/README.md
-  - docs/drawings/plate.svg
   - docs/ARCHITECTURE.md
   - demo.html
   - wiki/Home.md
@@ -68,6 +66,8 @@ Creates or installs:
 Options:
   --force            Overwrite existing generated files.
   --product-discovery Install optional docs/discovery interview/review/pilot records.
+  --drawings         Install the optional docs/drawings scaffold (a patent-style
+                     plate and its key).
   --agents=<list>    Comma-separated AI tools to generate vendor instruction
                      files for. Default: none -- only AGENTS.md is installed.
 
@@ -94,6 +94,7 @@ USAGE
 
 force=false
 product_discovery=false
+drawings=false
 
 # Vendor instruction files are opt-in. AGENTS.md is the cross-vendor standard and
 # is always installed; everything else is generated only when the adopter names
@@ -108,6 +109,10 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --product-discovery)
       product_discovery=true
+      shift
+      ;;
+    --drawings)
+      drawings=true
       shift
       ;;
     --force)
@@ -405,11 +410,12 @@ copy_file "$template_dir/docs/MEMORY.md" "$project_path/docs/MEMORY.md"
 # an index and a template. Summaries themselves are written by sessions.
 copy_file "$template_dir/docs/sessions/README.md" "$project_path/docs/sessions/README.md"
 copy_file "$template_dir/docs/sessions/TEMPLATE.md" "$project_path/docs/sessions/TEMPLATE.md"
-# The plate (constitution DOCUMENTATION.md "Drawings", ADR-0008): a patent-style
-# drawing of the project's parts and its key. The scaffold carries a marker
-# that check_drawings.sh reports until the figure is replaced.
-copy_file "$template_dir/docs/drawings/README.md" "$project_path/docs/drawings/README.md"
-copy_file "$template_dir/docs/drawings/plate.svg" "$project_path/docs/drawings/plate.svg"
+# Optional (ADR-0010). plate.svg carries a placeholder marker that
+# check_drawings.sh reports until the figure is replaced.
+if [ "$drawings" = true ]; then
+  copy_file "$template_dir/docs/drawings/README.md" "$project_path/docs/drawings/README.md"
+  copy_file "$template_dir/docs/drawings/plate.svg" "$project_path/docs/drawings/plate.svg"
+fi
 copy_file "$template_dir/docs/ARCHITECTURE.md" "$project_path/docs/ARCHITECTURE.md"
 
 # A product-facing repository shows its product, not only describes it
