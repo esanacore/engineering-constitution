@@ -1,6 +1,6 @@
 # ADR-0008: A Plate for Every Repository, a Drawing Set for Every Physical One
 
-Status: Accepted
+Status: Superseded in part by [ADR-0010](0010-optional-drawings-and-project-visuals.md), which makes drawings optional
 
 Date: 2026-11-20 (requested and accepted)
 
@@ -9,6 +9,8 @@ Date: 2026-11-20 (requested and accepted)
 - Extends: ADR-0002 (the demo page shows the product working; the plate
   shows what it is made of)
 - Supersedes: none
+- Superseded in part by: ADR-0010 (decisions 1 and 2, and the recommended
+  tier in decision 5)
 - Related: ADR-0003 (the rollout follows its warn-first rule), `DOCUMENTATION.md` ("Drawings"), `ARCHITECTURE.md`
   ("Visual Architecture")
 

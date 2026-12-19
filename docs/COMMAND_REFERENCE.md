@@ -16,6 +16,8 @@ fail, `--help` for usage, exit `2` on a usage error.
 - `bash scripts/find_sessions.sh <keyword>...`: earlier session summaries mentioning every term, best match first (`--any` for either term, `--list` for all, `--limit <n>`).
 - `bash scripts/build_session_index.sh .`: rebuild the index table in `docs/sessions/README.md` from the entries (`--check` to fail when it is stale, without writing).
 - `bash scripts/check_session_summaries.sh .`: format and index check for `docs/sessions/` (`--strict` to enforce).
+- `bash scripts/project_facts.sh .`: what the project records about itself, with sources; `--output docs/visuals/project.md` draws it.
+- `bash scripts/check_visual_sources.sh .`: check that visuals in `docs/visuals/` are backed by project files.
 
 ## Self-Governance (what CI runs against this repository)
 
@@ -27,6 +29,7 @@ fail, `--help` for usage, exit `2` on a usage error.
 - `bash scripts/check_skills.sh --strict .`
 - `bash scripts/check_demo_page.sh --strict .`
 - `bash scripts/check_drawings.sh --strict .` (also `examples/sample-project`)
+- `bash scripts/check_visual_sources.sh --strict .`
 - `bash scripts/check_wiki_links.sh --strict .`
 - `bash scripts/check_ots_inventory.sh --strict --manifest-dir mcp-server .`
 - `bash scripts/test_release_docs.sh`

@@ -52,7 +52,7 @@ jobs:
           # explicitly rather than made a default, so adopters' strict runs do
           # not change without a deprecation window (ADR-0003).
           # docs/sessions is the session log (ADR-0007), held to the same rule,
-          # as is the drawings rule (ADR-0008).
+          # as is the drawings rule (ADR-0008, ADR-0010).
           anchors=(--anchor SESSION_PLAN --anchor MEMORY.md --anchor "Next Steps procedure" --anchor "demo page current" --anchor "docs/sessions" --anchor "drawings current")
           bash scripts/check_instruction_templates.sh --strict "${anchors[@]}" .
           bash scripts/check_instruction_templates.sh --strict "${anchors[@]}" templates
@@ -72,6 +72,10 @@ jobs:
           set -euo pipefail
           bash scripts/check_drawings.sh --strict .
           bash scripts/check_drawings.sh --strict examples/sample-project
+
+      - name: Project visuals name their sources (when present)
+        shell: bash
+        run: bash scripts/check_visual_sources.sh --strict .
 
       - name: README follows the platform and progressive-disclosure rules (root, template, sample project)
         shell: bash

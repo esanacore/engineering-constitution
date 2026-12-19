@@ -17,5 +17,6 @@ Engineering Constitution Framework, per `CONSTITUTION.md` Principle 6 and
 | [0005](0005-next-steps-procedure.md) | A Next Steps Procedure at the End of Every Push | Accepted |
 | [0006](0006-optional-product-discovery.md) | Optional Guided Product Discovery | Accepted |
 | [0007](0007-session-summaries.md) | Session Summaries in a Searchable Session Log | Accepted |
-| [0008](0008-drawings-and-the-plate.md) | A Plate for Every Repository, a Drawing Set for Every Physical One | Accepted |
+| [0008](0008-drawings-and-the-plate.md) | A Plate for Every Repository, a Drawing Set for Every Physical One | Superseded in part by 0010 |
 | [0009](0009-guided-manual-trials.md) | Guided Manual Trials for What Only a Person Can Judge | Accepted |
+| [0010](0010-optional-drawings-and-project-visuals.md) | Optional Drawings, and Visuals Drawn from Project Data | Accepted |

@@ -1,6 +1,6 @@
 # Drawings
 
-The framework's plate: the constitution drawn as a machine, in the manner of an antique patent drawing. The standard that asks every adopting repository for one is `DOCUMENTATION.md`, "Drawings" (ADR-0008).
+The framework's plate: the constitution drawn as a machine, in the manner of an antique patent drawing. The standard is `DOCUMENTATION.md`, "Drawings"; a plate is optional (ADR-0010).
 
 ![The Engineering Constitution drawn as an apparatus, in the manner of an antique patent plate](plate.svg)
 

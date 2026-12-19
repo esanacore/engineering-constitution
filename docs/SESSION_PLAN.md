@@ -7,7 +7,6 @@ summary (`docs/sessions/`), `CHANGELOG.md`, or `docs/AGENT_HANDOFF.md`._
 
 ## Last completed
 
-The two bump-tooling gaps: `regenerate:` in `bump_adopters.sh`, and
-`add_instruction_rule.sh`. Full record:
-`docs/sessions/2026-12-19-bump-tooling-gaps.md`; next steps in
+Drawings made optional, and the `project-visuals` skill (ADR-0010). Full
+record: `docs/sessions/2026-12-19-optional-drawings-project-visuals.md`; next steps in
 `docs/AGENT_HANDOFF.md`.

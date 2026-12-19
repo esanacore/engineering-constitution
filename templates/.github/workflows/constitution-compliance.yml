@@ -8,7 +8,8 @@ name: Constitution Compliance
 #   - check_next_steps.sh   — docs/AGENT_HANDOFF.md ends with a Next Steps procedure.
 #   - check_readme.sh       — README.md names its platforms and collapses correctly.
 #   - check_session_summaries.sh — docs/sessions/ summaries are well-formed and indexed.
-#   - check_drawings.sh     — docs/drawings/ holds a filled-in plate, its key, and (with CAD) a drawing set.
+#   - check_drawings.sh     — optional docs/drawings/: a plate is filled in and keyed.
+#   - check_visual_sources.sh — optional docs/visuals/: everything shown names a project file.
 #   - build_session_index.sh --check — the generated session-log index is current.
 #
 # The traceability check runs only when the product-facing documents exist, so
@@ -118,6 +119,17 @@ jobs:
             bash constitution/scripts/check_drawings.sh .
           else
             echo "::notice::No docs/drawings/ (or no drawings checker in this constitution pin); skipping the drawings check."
+          fi
+
+      - name: Verify project visuals (when present)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Optional, and older constitution pins predate the checker. Warn mode.
+          if [ -d docs/visuals ] && [ -e constitution/scripts/check_visual_sources.sh ]; then
+            bash constitution/scripts/check_visual_sources.sh .
+          else
+            echo "::notice::No docs/visuals/ (or no visuals checker in this constitution pin); skipping the visuals check."
           fi
 
       - name: Verify requirements traceability (product-facing repositories)
