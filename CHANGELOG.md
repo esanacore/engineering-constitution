@@ -6,6 +6,11 @@ This project follows semantic versioning.
 
 ## Unreleased
 
+### Added
+
+- `TESTING.md`, "Guided Manual Trials", links to a worked example: the guide
+  script in `ch9329-cli`.
+
 ## 1.58.0 - 2026-12-18
 
 A standard for testing by hand what only a person can judge, such as

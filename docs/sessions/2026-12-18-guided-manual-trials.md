@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-18
 - **Agent:** Claude Code (Claude Fable 5.2)
-- **Branch / PR:** `docs/guided-manual-trials`, pull request #123; then `release/v1.58.0`
-- **Topics:** guided manual trial, manual testing, hardware, firmware, simulated device, TESTING.md, MANUAL_TRIAL.md, release, 1.58.0, Next Steps HUMAN step, Done when, traceability evidence, ADR-0009, ch9329-cli
+- **Branch / PR:** `docs/guided-manual-trials`, pull request #123; then `release/v1.58.0` (#124) and `docs/handoff-1-58-0-released`
+- **Topics:** guided manual trial, manual testing, hardware, firmware, simulated device, TESTING.md, MANUAL_TRIAL.md, release, 1.58.0, fleet bump, Next Steps HUMAN step, Done when, traceability evidence, ADR-0009, ch9329-cli
 - **Related:** [ADR-0009](../adr/0009-guided-manual-trials.md), ADR-0005
 
 ## Request
@@ -64,7 +64,14 @@ and that adopters need a release to get it.
 - No script changed, so no test was added. The full suite was run.
 - Pull request #123 was merged the same day. A second pull request, on
   branch `release/v1.58.0`, bumps every version reference to 1.58.0.
-- Left out: a guide program, a checker, and a link to the worked example.
+- On 2026-12-19, after #124 merged: `v1.58.0` tagged on `4516e2d` and
+  published as Latest, and bump pull requests opened in all 30 listed
+  adopters. The agent chose which 12 count as driving a device and added a
+  `TODO.md` item there. `patients-served` needed its manifest regenerated
+  by hand, the known gap in `bump_adopters.sh`.
+- `ch9329-cli` committed its guide script, so `TESTING.md` links to it. That
+  repository pins the constitution but is not on the fleet list.
+- Left out: a guide program and a checker.
 
 ## Open Questions
 
