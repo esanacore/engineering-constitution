@@ -32,6 +32,7 @@ Newest first.
 
 | Date | Session | Topics |
 | --- | --- | --- |
+| 2026-12-19 | [Fix the two bump-tooling gaps](2026-12-19-bump-tooling-gaps.md) | bump_adopters.sh, regenerate, manifest, patients-served, add_instruction_rule.sh, instruction files, instruction_files.sh, instruction_rule.awk, fleet bump, drawings rule |
 | 2026-12-18 | [Add guided manual trials to the testing standard](2026-12-18-guided-manual-trials.md) | guided manual trial, manual testing, hardware, firmware, simulated device, TESTING.md, MANUAL_TRIAL.md, release, 1.58.0, fleet bump, Next Steps HUMAN step, Done when, traceability evidence, ADR-0009, ch9329-cli |
 | 2026-12-13 | [Prepare the 1.57.0 release](2026-12-13-release-1-57-0.md) | release, 1.57.0, drawings, ADR-0008, check_drawings.sh, formal figures, QUANTITY, cross-spawn, Dependabot alerts, mcp-server lockfile, workflow approval, action_required, fleet bump |
 | 2026-11-21 | [Resolve the handoff pull-request merge conflict](2026-11-21-resolve-handoff-conflict.md) | merge conflict, origin/main, AGENT_HANDOFF.md, git merge |

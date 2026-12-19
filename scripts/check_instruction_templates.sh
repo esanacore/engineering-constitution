@@ -122,28 +122,8 @@ if [ "${#anchors[@]}" -eq 0 ]; then
   anchors=("SESSION_PLAN" "MEMORY.md")
 fi
 
-instruction_files=(
-  AGENTS.md
-  CLAUDE.md
-  COPILOT_INSTRUCTIONS.md
-  .cursorrules
-  .cursor/rules/project.mdc
-  .continue/config.json
-  .aider.conf.yml
-  .project-rules.md
-  .agent-instructions.md
-  .goosehints
-  .openhands_instructions
-  .antigravity/instructions.md
-  .github/copilot-instructions.md
-  .github/agents/solon.agent.md
-  SYSTEM_PROMPT.md
-  docs/SYSTEM_PROMPT.md
-  CONTRIBUTING.md
-  .github/CONTRIBUTING.md
-  HELP.md
-  docs/HELP.md
-)
+# shellcheck source=lib/instruction_files.sh
+. "$(dirname -- "$0")/lib/instruction_files.sh"
 
 echo "Instruction-file consistency under $dir"
 echo "Required anchors: ${anchors[*]}"

@@ -733,6 +733,22 @@ Release", step 9):
 bash scripts/bump_adopters.sh --sha v1.48.0 --repos adopters.txt
 ```
 
+An adopter that keeps files derived from its documents, such as a manifest of
+checksums, names the command that refreshes them on its line:
+
+```text
+https://github.com/owner/repo regenerate: python3 scripts/generate_manifest.py
+```
+
+The command runs in the clone before the commit, and the tracked files it
+changes join the bump. It runs that repository's code with your own access,
+also under `--dry-run`, so list only commands you trust. The script takes a
+command only from this list, never from an adopter.
+
+When a release also adds a rule to the agent instruction files,
+`scripts/add_instruction_rule.sh` adds it to each file of an adopter's
+checkout and names the files it leaves for a person.
+
 For each repository this clones, creates `constitution/bump-v<version>`,
 re-pins the `constitution/` gitlink to the release commit, pushes the branch,
 and opens a pull request with `gh` (or prints the compare URL with

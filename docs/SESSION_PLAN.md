@@ -7,7 +7,7 @@ summary (`docs/sessions/`), `CHANGELOG.md`, or `docs/AGENT_HANDOFF.md`._
 
 ## Last completed
 
-Guided manual trials added to the testing standard (ADR-0009), and
-release 1.58.0 published. Full record:
-`docs/sessions/2026-12-18-guided-manual-trials.md`; next steps in
+The two bump-tooling gaps: `regenerate:` in `bump_adopters.sh`, and
+`add_instruction_rule.sh`. Full record:
+`docs/sessions/2026-12-19-bump-tooling-gaps.md`; next steps in
 `docs/AGENT_HANDOFF.md`.

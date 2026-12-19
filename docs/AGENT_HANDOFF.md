@@ -20,42 +20,46 @@ kept; history lives in `docs/sessions/`, `CHANGELOG.md`, and the commit log):
 
 ## Latest Handoff
 
-### Session: 2026-12-19 (1.58.0 released and rolled out)
+### Session: 2026-12-19 (Bump tooling: regenerate, and the rule helper)
 
-1.58.0 is released (`v1.58.0` on merge commit `4516e2d`, published as
-Latest) and carries the guided manual trial standard (ADR-0009). The fleet
-bump is done: all 31 listed repositories are pinned to `4516e2d`. 30 were
-bumped by pull request; `ch9329-cli` had moved itself and was added to the
-list on 2026-12-19, by the maintainer's decision.
-The 12 that drive a device also have a `TODO.md` item about guided trials.
-Summary: `docs/sessions/2026-12-18-guided-manual-trials.md`.
+The two gaps found on the 1.57.0 rollout are fixed on branch
+`feat/bump-tooling-gaps`, under `Unreleased`. `bump_adopters.sh` runs a
+`regenerate: <command>` named on an adopter's line of the fleet list, and
+the new `add_instruction_rule.sh` adds a rule to every instruction file of a
+repository or names the files it could not. 1.58.0 is released and the
+31-repository fleet is pinned to it. Summary:
+`docs/sessions/2026-12-19-bump-tooling-gaps.md`.
 
-**Known blockers:** none. `BrightBox-AI` pins the constitution and is not on
-the fleet list, so the bump did not reach it (last seen on 1.56.0). Five adopters that hold CAD have no
-drawing set (`TODO.md`).
+**Known blockers:** none. Five files in three adopters lack the drawings
+rule since 1.57.0 (`TODO.md`). `BrightBox-AI` is not on the fleet list (last
+seen on 1.56.0).
 
-**Context hints:** on the bump, `gentle-table`'s end-to-end check timed out
-once and passed on a re-run, and a review bot wrongly said the
-`patients-served` pull request did not move the pin. Both are recorded in
-the session summary.
+**Context hints:** `regenerate:` is not yet on the maintainer's fleet list.
+The script on `main` before this change would read such a line as one URL,
+so add it only after the merge.
 
 ## Next Steps
 
-**Human action required:** steps 1 and 2.
+**Human action required:** steps 1, 2, and 4.
 
 1. [ ] **HUMAN** — Review and merge the pull request that carries this
    handoff.
    - **Why a human:** merging to `main` is the maintainer's decision.
    - **Done when:** the pull request is merged.
-2. [ ] **HUMAN** — Decide whether `BrightBox-AI` joins the fleet list and is
+2. [ ] **HUMAN** — Approve adding
+   `regenerate: python3 scripts/generate_manifest.py` to the
+   `patients-served` line of the fleet list _(blocked by step 1)_.
+   - **Why a human:** the list is the maintainer's own file, and the line
+     lets the bump run that repository's code.
+   - **Done when:** it is approved or declined.
+3. [ ] **AGENT** — Add the drawings rule to the five files that lack it, one
+   pull request in each of the three adopters _(blocked by step 1)_.
+4. [ ] **HUMAN** — Decide whether `BrightBox-AI` joins the fleet list and is
    bumped to 1.58.0.
    - **Why a human:** the repository belongs to an organization, and the
      list is the maintainer's own file.
    - **Done when:** it is approved or declined.
-3. [ ] **AGENT** _(suggestion)_ — Fix the two bump-tooling gaps: manifest
-   regeneration in `bump_adopters.sh`, and a tested rule-insertion helper
-   (`TODO.md`).
-4. [ ] **AGENT** _(suggestion)_ — Update the stale 1.44.0 references in
+5. [ ] **AGENT** _(suggestion)_ — Update the stale 1.44.0 references in
    `AI-Process-Engineer`'s `memory/` files, and look into the flaky
    `gentle-table` end-to-end check.
-5. [ ] **AUTOMATED** — `tests.yml` runs on the pull request.
+6. [ ] **AUTOMATED** — `tests.yml` runs on the pull request.

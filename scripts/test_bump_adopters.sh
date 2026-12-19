@@ -240,4 +240,44 @@ grep -q 'v0.4.0' CLAUDE.md || { cat CLAUDE.md; fail "a pre-existing stale refere
 cd "$tmp"
 echo "PASS"
 
+echo "Test 12: a regenerate command runs after staging and its changes join the bump commit"
+make_adopter regen "$sha_a" with-refs
+cd "$tmp/work-regen"
+# Like patients-served's generator, this one hashes the index, not the files.
+printf '#!/bin/sh\ngit cat-file blob :0:CLAUDE.md > MANIFEST\necho junk > stray.cache\n' > gen.sh
+git cat-file blob :0:CLAUDE.md > MANIFEST
+git add gen.sh MANIFEST && gitc commit -q -m "derived file" && git push -q origin main
+cd "$tmp"
+printf '%s   regenerate: sh gen.sh && true\n' "$tmp/regen.git" > "$tmp/repos-regen.txt"
+out=$("$bump" --sha "$sha_b" --repos "$tmp/repos-regen.txt" --constitution "$tmp/constitution" --workdir "$tmp/w12" --no-pr)
+grep -q 'BUMPED  regen: .*(+1 regenerated file(s))' <<< "$out" || { echo "$out"; fail "regeneration not reported"; }
+grep -q 'new files left out of the commit: stray.cache' <<< "$out" || { echo "$out"; fail "untracked output not reported"; }
+b="constitution/bump-v$ver_b"
+git -C "$tmp/regen.git" show "$b:MANIFEST" | grep -q "v$ver_b" || fail "the derived file is stale in the bump commit"
+git -C "$tmp/regen.git" cat-file -e "$b:stray.cache" 2>/dev/null && fail "an untracked file reached the commit"
+[ "$(git -C "$tmp/regen.git" ls-tree "$b" constitution | awk '{print $3}')" = "$sha_b" ] || fail "the pin is wrong after regeneration"
+[ "$(git -C "$tmp/regen.git" rev-list --count "main..$b")" = "1" ] || fail "expected one bump commit"
+git -C "$tmp/regen.git" log -1 --format=%B "$b" | grep -q 'Regenerated with `sh gen.sh && true`' || fail "commit body does not name the command"
+echo "PASS"
+
+echo "Test 13: a failing, empty, or pin-moving command fails that repository only, unpushed"
+for n in regenfail regenempty regenpin regennext; do make_adopter "$n" "$sha_a"; done
+cat > "$tmp/repos-regenfail.txt" <<LIST
+$tmp/regenfail.git regenerate: echo broken generator; exit 3
+$tmp/regenempty.git regenerate:
+$tmp/regenpin.git regenerate: git update-index --cacheinfo 160000,$sha_a,constitution
+$tmp/regennext.git
+LIST
+status=0; out=$("$bump" --sha "$sha_b" --repos "$tmp/repos-regenfail.txt" --constitution "$tmp/constitution" --workdir "$tmp/w13" --no-pr) || status=$?
+[ "$status" -eq 1 ] || { echo "$out"; fail "expected exit 1, got $status"; }
+grep -q 'broken generator' <<< "$out" || { echo "$out"; fail "the command's output was hidden"; }
+grep -q 'FAILED  regenfail: regenerate command failed' <<< "$out" || { echo "$out"; fail "failure not reported"; }
+grep -q 'FAILED  regenempty: "regenerate:" names no command' <<< "$out" || { echo "$out"; fail "empty command not reported"; }
+grep -q 'FAILED  regenpin: regenerate command moved the constitution pin' <<< "$out" || { echo "$out"; fail "moved pin not reported"; }
+grep -q 'Summary: 1 bumped, 0 skipped, 3 failed' <<< "$out" || { echo "$out"; fail "summary wrong"; }
+for n in regenfail regenempty regenpin; do
+  [ -z "$(git -C "$tmp/$n.git" branch --list 'constitution/*')" ] || fail "$n was pushed after a failure"
+done
+echo "PASS"
+
 echo "ALL TESTS PASSED"
