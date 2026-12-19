@@ -55,10 +55,13 @@ fail, `--help` for usage, exit `2` on a usage error.
 - `bash scripts/version_analyzer.sh .`: suggest the next version from Conventional Commit prefixes.
 - `bash scripts/check_release_tag_alignment.sh .`: prove `VERSION`, `HEAD`, and the latest tag agree.
 
-## Knowledge Sources
+## Private Book Library
 
-- `bash scripts/check_source_summaries.sh scan`: list sources needing a summary.
-- `bash scripts/check_source_summaries.sh record <relative-path>`: mark a source processed.
+- `bash scripts/book_library.sh add <file>`: add a book you own to your private library, outside every repository.
+- `bash scripts/book_library.sh list`: show which books still need notes.
+- `bash scripts/book_library.sh done <id>`: mark a book's notes finished; refused while they repeat its wording.
+- `bash scripts/book_library.sh check .`: report project files that repeat eight or more words in a row from your books.
+- `bash scripts/check_source_summaries.sh`: deprecated (ADR-0011).
 
 ## MCP Server
 

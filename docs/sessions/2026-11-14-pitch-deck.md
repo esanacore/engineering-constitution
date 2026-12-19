@@ -4,7 +4,7 @@
 - **Agent:** Cursor (Composer)
 - **Branch / PR:** release/v1.55.0 (local; uncommitted until requested)
 - **Topics:** pitch-deck.html, consulting, AI-native FDE, harness expert, sales, marketing, demo.html, stakeholder presentation
-- **Related:** sources/summaries/articles/the-harness-is-the-thing.md; DOCUMENTATION.md Demo Page; ADR-0002
+- **Related:** DOCUMENTATION.md Demo Page; ADR-0002
 
 ## Request
 

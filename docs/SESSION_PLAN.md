@@ -7,6 +7,6 @@ summary (`docs/sessions/`), `CHANGELOG.md`, or `docs/AGENT_HANDOFF.md`._
 
 ## Last completed
 
-Drawings made optional, and the `project-visuals` skill (ADR-0010). Full
-record: `docs/sessions/2026-12-19-optional-drawings-project-visuals.md`; next steps in
+Book material removed, and a private book library (ADR-0011). Full record:
+`docs/sessions/2026-12-19-private-book-library.md`; next steps in
 `docs/AGENT_HANDOFF.md`.

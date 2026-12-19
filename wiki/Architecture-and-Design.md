@@ -14,13 +14,13 @@ The Constitution frames SOLID in terms of recognizable engineering smells:
 
 - **Single Responsibility** — split a module when genuinely different actors or stakeholders force it to change for unrelated reasons, not merely because the file is long.
 - **Open/Closed** — introduce an extension point when a real second case appears rather than predicting abstractions that may never be needed.
-- **Liskov Substitution** — if a subtype cannot honor the base contract, prefer composition over pretending it is substitutable.
+- **Liskov Substitution** — if a subtype cannot honor the base contract, hold the other object instead of inheriting from it.
 - **Interface Segregation** — avoid forcing clients or implementers to depend on capabilities they do not use.
 - **Dependency Inversion** — keep high-level policy independent of databases, frameworks, HTTP clients, and other implementation details.
 
 ## The Dependency Rule
 
-Source dependencies should point toward higher-level policy. Domain and business rules should not need to know which database, UI framework, delivery mechanism, or third-party SDK happens to sit at the edge of the system.
+Imports go one way: from the replaceable parts of a system to its rules. Domain and business rules should not need to know which database, UI framework, delivery mechanism, or third-party SDK happens to sit at the edge of the system.
 
 Projects can document their actual layers in `docs/ARCHITECTURE.md` using a `Layer Boundaries` table. The Constitution's architecture checker can then verify that imports follow the declared direction and that the declared dependency graph is acyclic.
 
@@ -36,8 +36,8 @@ That distinction is intentional. A long file can be perfectly cohesive, while a 
 
 Patterns are treated as a shared vocabulary for recurring problems, not badges to collect. The framework calls out patterns such as Factory, Adapter, Decorator, Facade, Strategy, Observer, Command, and Template Method while emphasizing two ideas:
 
-- program to an interface, not an implementation;
-- favor composition over inheritance.
+- rely on the contract, not the class behind it;
+- build from parts before reaching for a base class.
 
 A pattern should appear because a real second implementation, boundary, coupling problem, or testability problem exists—not because an agent recognizes an opportunity to make the code more abstract.
 

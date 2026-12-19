@@ -4,9 +4,7 @@ Code style, comments, docstrings, and technical diagrams should follow the
 **official, canonical style guide** published by the language or platform
 owner — not a project-invented convention. When there is an authoritative
 source (a language maintainer, a platform vendor, a standards body), that
-source is the tie-breaker, the same way `ARCHITECTURE.md` treats *Clean
-Architecture* and the Gang of Four's *Design Patterns* as authoritative
-tie-breakers for structural decisions.
+source is the tie-breaker.
 
 Example: Kotlin/Android code follows
 [developer.android.com's Kotlin style guide](https://developer.android.com/kotlin/style-guide),
@@ -79,12 +77,11 @@ pointer records that it is the same principle, aimed at presentation.
 ## The Style Guide Registry
 
 `sources/STYLE_GUIDES.md` is the living, tracked registry of canonical style
-guide URLs and docstring conventions per language/platform, kept in the same
-`sources/` directory as the book/paper digestion workflow described in
-`KNOWLEDGE_SOURCES.md`. Add a row there when adopting a new language or
-platform rather than duplicating the list in this file.
+guide URLs and docstring conventions per language/platform. Add a row there
+when adopting a new language or platform rather than duplicating the list in
+this file.
 
-Unlike `sources/raw/` (gitignored downloads of books and papers, distilled
-into `sources/summaries/`), official style guides are public, continuously
-maintained web pages — they're recorded by reference (a URL), not downloaded
-or snapshotted. See `KNOWLEDGE_SOURCES.md` for the full distinction.
+Official style guides are public, continuously maintained web pages, so they
+are recorded by reference (a URL), never copied. Books and articles are handled
+differently: none of their material is kept in a repository. See
+`KNOWLEDGE_SOURCES.md`.

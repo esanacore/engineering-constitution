@@ -145,8 +145,7 @@ should have to carry.
 
 Most terminal agents only read instruction files at or below the current
 directory, so the workspace file needs a small shell wrapper that walks parent
-directories and appends the nearest `AGENTS.md` it finds
-(pattern via `sources/summaries/articles/the-harness-is-the-thing.md`):
+directories and appends the nearest `AGENTS.md` it finds:
 
 ```bash
 # Auto-load the nearest ancestor AGENTS.md into Claude Code.
@@ -358,7 +357,7 @@ extensions:
 
 Or interactively, run `goose configure`, choose **Add Extension → Command-line Extension**, and use `node constitution/mcp-server/index.js`. Run `npm install` in `constitution/mcp-server/` first so the SDK dependency is available.
 
-The server reports the pinned constitution's `VERSION` as its own version and exposes every root standards document (`CONSTITUTION.md`, `AI_WORKFLOW.md`, `TESTING.md`, `DOCUMENTATION.md`, `SECURITY.md`, `OPERATIONS.md`, `ARCHITECTURE.md`, `RELEASES.md`, `CODE_STYLE.md`, `TODO_GUIDELINES.md`, `KNOWLEDGE_SOURCES.md`, `INTEGRATION.md`) plus the style-guide registry and every knowledge-source summary as resources; `scripts/test_mcp_resources.sh` fails if a standards document is missing from that list.
+The server reports the pinned constitution's `VERSION` as its own version and exposes every root standards document (`CONSTITUTION.md`, `AI_WORKFLOW.md`, `TESTING.md`, `DOCUMENTATION.md`, `SECURITY.md`, `OPERATIONS.md`, `ARCHITECTURE.md`, `RELEASES.md`, `CODE_STYLE.md`, `TODO_GUIDELINES.md`, `KNOWLEDGE_SOURCES.md`, `INTEGRATION.md`) plus the style-guide registry as resources. If the person running it has a private book library (`KNOWLEDGE_SOURCES.md`), their own notes are listed too, as `constitution://library/*`; `scripts/test_mcp_resources.sh` fails if a standards document is missing from that list.
 
 ## gstack and gbrain
 

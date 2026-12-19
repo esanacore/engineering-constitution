@@ -10,7 +10,7 @@ Date: 2026-09-16 (proposed and accepted)
 - Supersedes: none
 - Related: `AI_WORKFLOW.md` ("Proportionate Workflow (Trivial Changes)"),
   `CONSTITUTION.md` ("Required Workflow"), the instruction-weight measurement
-  recorded in `TODO.md` (1.46.0), `sources/summaries/articles/the-harness-is-the-thing.md`
+  recorded in `TODO.md` (1.46.0)
 
 ## Promotion Criteria (met at acceptance)
 

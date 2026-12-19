@@ -107,7 +107,7 @@ workflow), and `INTEGRATION.md` (adopting it in a project). The roadmap is
 - `ARCHITECTURE.md`: Architecture and ADR expectations.
 - `RELEASES.md`: Release and changelog standards.
 - `TODO_GUIDELINES.md`: TODO.md structure and maintenance rules.
-- `KNOWLEDGE_SOURCES.md`: How to drop in book/reference sources and turn them into agent-consumable summaries via `sources/`.
+- `KNOWLEDGE_SOURCES.md`: Why no repository carries book or article material, and how each person can learn from books they own in a private library.
 - `skills/`: 28 built-in agent skills — validated by `scripts/check_skills.sh`; see `INTEGRATION.md`'s "Agent Skills" for how each tool loads them.
 - [Guided product discovery](docs/PRODUCT_DISCOVERY.md): optional interviews, contributor read-back, revision-bound review, and comparative pilot records. Bootstrap with `--product-discovery`; try the [synthetic walkthrough](examples/product-discovery/README.md). Structural checks do not certify product quality or human approval.
 - `templates/`: Files to copy into projects.
@@ -131,6 +131,7 @@ workflow), and `INTEGRATION.md` (adopting it in a project). The roadmap is
 - `scripts/check_instruction_templates.sh`: Reference checker that verifies every agent instruction file present (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, the Solon agent, ...) carries the same guidance anchors, so a rule added to one vendor file is not silently missing from another.
 - `scripts/check_demo_page.sh`: Reference checker that verifies `demo.html` meets the mechanical half of `DOCUMENTATION.md`'s "Demo Page" standard — no remote resource loads, scripts and styles inline, no build-output references, no localhost/private-network URLs, linked from `README.md`.
 - `scripts/check_drawings.sh`: Reference checker for the mechanical half of `DOCUMENTATION.md`'s "Drawings" standard. A project with CAD links a drawing set that exists, is complete, is tracked by Git, and states its revision, once its dimensions are determined. A plate is optional; one that exists is filled in, says it is not a patent, loads nothing from the network, and matches its key. Warn by default, `--strict` to enforce.
+- `scripts/book_library.sh`: Keeps a private library of books one person owns, outside every repository: extracts text, tracks which books have notes, and reports wording copied from a book into the notes or a project. Used by the `private-book-library` skill.
 - `scripts/project_facts.sh`: Reads what a project records about itself (layers, services, requirements, dependencies, workflows, CAD), each fact with its file and line, and with `--output` draws the first three as Mermaid diagrams. Used by the `project-visuals` skill.
 - `scripts/check_visual_sources.sh`: Reference checker for `DOCUMENTATION.md`'s "Project Visuals" standard: everything shown in `docs/visuals/` names a project file that exists, and generated pages are current. Visuals are optional. Warn by default, `--strict` to enforce.
 - `scripts/check_next_steps.sh`: Reference checker that verifies a handoff (default `docs/AGENT_HANDOFF.md`) or a pull request body (`--file -`) ends with a well-formed Next Steps procedure — numbered checklist, every step tagged HUMAN/AGENT/AUTOMATED, every human-only step named up front and described (`AI_WORKFLOW.md`, "Next Steps Procedure"; ADR-0005).
@@ -154,7 +155,7 @@ workflow), and `INTEGRATION.md` (adopting it in a project). The roadmap is
 - `scripts/check_doc_freshness.sh`: Blunt CI tripwire that flags a pull request changing source files without touching README.md/CHANGELOG.md.
 - `scripts/check_wiki_freshness.sh`: CI tripwire that flags a pull request adding or removing source files without touching the wiki that catalogues them — a higher bar than doc-freshness (modifications alone never trip it). See `docs/adr/0001-wiki-subsystem.md`.
 - `scripts/check_wiki_links.sh`: Reference checker that verifies a wiki directory's internal integrity — flagging dangling `[[WikiLinks]]` (targets with no page) and orphan pages (linked by nothing). Resolves links by GitHub wiki rules; warns by default, `--strict` to fail.
-- `scripts/measure_instruction_weight.sh`: On-demand meter (not a gate) that reports bytes, words, and estimated tokens for every document in the agent required-reading order — per document and in total, with an advisory `HEAVY` flag above ~8,000 estimated tokens. A reading bullet that scopes its read ("open items" for `TODO.md`; "the `Unreleased` section and the most recent release" for `CHANGELOG.md`) is measured as instructed, and a conditional one ("when the task touches …"; "read on demand") counts as 0, with the whole-file figure alongside and both totals at the end. The one hard failure is a reading list naming a file that does not exist. Motivated by `sources/summaries/articles/the-harness-is-the-thing.md`: instruction weight has a per-session cost, and it should be measured rather than trimmed by taste.
+- `scripts/measure_instruction_weight.sh`: On-demand meter (not a gate) that reports bytes, words, and estimated tokens for every document in the agent required-reading order — per document and in total, with an advisory `HEAVY` flag above ~8,000 estimated tokens. A reading bullet that scopes its read ("open items" for `TODO.md`; "the `Unreleased` section and the most recent release" for `CHANGELOG.md`) is measured as instructed, and a conditional one ("when the task touches …"; "read on demand") counts as 0, with the whole-file figure alongside and both totals at the end. The one hard failure is a reading list naming a file that does not exist. Instruction weight has a per-session cost, and it should be measured rather than trimmed by taste.
 - `scripts/check_secrets.sh`: Sweeps tracked and untracked-but-not-gitignored files for secrets that should never reach a remote (credential-shaped filenames, high-confidence content patterns), and checks .gitignore coverage.
 - `scripts/setup-machine.sh`: One-time, per-machine installer for the AI-agent toolchain the templates point at (Bun, gstack, goose, goosetown). Not invoked by `bootstrap.sh` — a machine is provisioned once, explicitly; a repository is bootstrapped by writing files only. Idempotent, skips anything already installed.
 - `.github/workflows/release-tag-alignment.yml`: Source-repo release guard that runs `scripts/check_release_tag_alignment.sh` on every pushed `v*` tag, and can be re-run manually for a chosen ref.
@@ -180,7 +181,7 @@ engineering-constitution/
 ├── ARCHITECTURE.md                       ← Architecture, ADR, and visual-diagram expectations
 ├── RELEASES.md                           ← Versioning, changelog, and release-cutting standards
 ├── TODO_GUIDELINES.md                    ← TODO.md structure and maintenance rules
-├── KNOWLEDGE_SOURCES.md                  ← How to drop in reference sources under sources/
+├── KNOWLEDGE_SOURCES.md                  ← Learning from books you own, privately
 ├── VERSION                               ← Single source of truth for the framework's version
 ├── README.md / TODO.md / CHANGELOG.md    ← This repository's own governance docs
 ├── AGENTS.md, CLAUDE.md, COPILOT_INSTRUCTIONS.md, ...  ← This repo's own agent instructions
@@ -200,7 +201,7 @@ engineering-constitution/
 ├── scripts/                              ← bootstrap.sh plus every checker, auditor, and its tests
 │   └── lib/                              ← Concern-scoped libraries sourced by bootstrap.sh
 ├── examples/                             ← A worked sample-project layout + OPERATIONS.example.md
-├── sources/                              ← Book/reference sources distilled into agent-consumable summaries
+├── sources/                              ← Registry of official style guides (links only)
 ├── skills/                               ← 28 built-in agent skills, including optional product discovery
 ├── mcp-server/                           ← MCP server exposing constitution docs/sources as resources
 └── wiki/                                 ← This repo's own wiki (Home + Getting Started, Bootstrap Script, Governance Checkers, ...)
@@ -371,34 +372,25 @@ cp constitution/templates/CLAUDE.md CLAUDE.md
 
 </details>
 
-## Adding Reference Sources to the Constitution
+## Learning from Books You Own
 
 <details>
-<summary>The five-step sources workflow</summary>
+<summary>A private library for your agent</summary>
 
-The constitution deliberately draws on named authoritative sources (see
-`ARCHITECTURE.md`'s citations of *Clean Architecture* and *Design Patterns*)
-rather than absorbing influence ad hoc. `sources/` is the drop-in location for
-new books, papers, or long-form articles that could inform a future change,
-and `KNOWLEDGE_SOURCES.md` is the full reference for this workflow — this is
-the short version, for working in your own clone of this repository:
+Books make an agent's advice better, and they do not belong in a repository.
+This one carries no book or article material. With the `private-book-library`
+skill, your agent can learn from books you legally own, for you alone:
 
-1. Drop the file (PDF/EPUB/DOCX/MD/TXT) into `sources/raw/` — gitignored, so
-   it's never committed.
-2. Run `bash scripts/check_source_summaries.sh scan` to see what's `NEW` or
-   `CHANGED` and needs a summary.
-3. Read the source and write a distilled summary at the mirrored path under
-   `sources/summaries/`, following the template in `KNOWLEDGE_SOURCES.md`
-   (Why This Matters, Key Takeaways, Where It Could Apply).
-4. Mark it processed: `bash scripts/check_source_summaries.sh record
-   <relative-path>`. This refuses to run until the summary actually exists.
-5. **Promote the insight, if warranted.** Writing a summary does not itself
-   change any constitution document — that's intentional, so influence is
-   evaluated deliberately instead of absorbed automatically. If a summary's
-   "Where It Could Apply" section points to a real gap, make a separate,
-   normal edit to the relevant document (`CONSTITUTION.md`, `ARCHITECTURE.md`,
-   `TESTING.md`, etc.), then update `CHANGELOG.md` and `TODO.md` per this
-   repository's own Completion Checklist and cut a release per `RELEASES.md`
-   once user-facing changes accumulate.
+1. Add a book: `bash constitution/scripts/book_library.sh add ~/Books/some-book.epub`.
+   Its text goes to a private library in your home directory. Protected (DRM)
+   files are refused.
+2. Ask your agent to write the notes. They are general, sorted by topic, and
+   in its own words, not a summary or quotations.
+3. Finish with `book_library.sh done <id>`, which refuses notes that repeat
+   the book's wording. `book_library.sh check .` looks for the same in your
+   project.
+
+Reading a book with a hosted model sends its text to that provider; the skill
+asks you first. `KNOWLEDGE_SOURCES.md` is the full standard.
 
 </details>

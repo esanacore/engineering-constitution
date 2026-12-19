@@ -3,8 +3,7 @@ set -euo pipefail
 
 # Measure the token weight of a repository's agent required-reading order.
 #
-# Motivated by sources/summaries/articles/the-harness-is-the-thing.md:
-# instruction weight has a per-session cost, and this framework's answer is
+# Instruction weight has a per-session cost, and this framework's answer is
 # to measure it rather than trim by taste. The script reports what an agent
 # is told to read at session start — per document and in total — so a growth
 # trend is visible before it becomes a problem.

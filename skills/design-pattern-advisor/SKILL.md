@@ -1,6 +1,6 @@
 ---
 name: "design-pattern-advisor"
-description: "Recommends Gang of Four patterns based on coupling pain points, preventing premature abstraction."
+description: "Recommends design patterns based on coupling pain points, preventing premature abstraction."
 ---
 # Design Pattern Advisor
 

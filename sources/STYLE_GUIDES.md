@@ -3,11 +3,10 @@
 This is the living, tracked registry of **official, canonical style guides**
 per language/platform — see `CODE_STYLE.md` for the principle this supports.
 
-It is deliberately separate from `raw/` and `summaries/`. Those hold
-copyrighted, static material (books, papers) that gets downloaded and
-distilled once. Official style guides are the opposite: public web pages
-maintained continuously by the platform owner. There's nothing to download
-or digest — just a stable URL to cite. Recording them here, by reference,
+Official style guides are public web pages maintained continuously by the
+platform owner. There's nothing to download or digest — just a stable URL to
+cite. (Books and articles are different, and no repository carries them; see
+`KNOWLEDGE_SOURCES.md`.) Recording them here, by reference,
 keeps this registry current for free as the platform owner updates their own
 docs.
 

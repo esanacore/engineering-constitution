@@ -7,20 +7,20 @@ Architecture should be intentional, documented, and revisited as systems evolve.
 Code-level structure should follow the SOLID principles and the Dependency Rule.
 Treat them as guardrails for reducing real coupling, not as ceremony — apply a
 principle where it prevents a concrete future pain, and skip it where it would
-only add indirection. These draw on Robert C. Martin's *Clean Architecture*
-(2017); when a rule becomes contentious in review, the book is the tie-breaker.
+only add indirection. When a rule is disputed in review, what settles it is the
+concrete cost it avoids in this codebase.
 
 ### SOLID
 
-**Single Responsibility (SRP)** — A module should have one reason to change: one
-actor or stakeholder it answers to.
+**Single Responsibility (SRP)** — Give each module a single owner of its
+requirements, so that a request from one group never disturbs another's code.
 
 - Smell: one class is edited by two unrelated teams; its description needs an "and."
 - Guardrail: split when two stakeholders pull a module in different directions.
   Do not split merely because a file is long.
 
-**Open/Closed (OCP)** — Modules should be open for extension but closed for
-modification: add behavior by adding code, not by editing tested code.
+**Open/Closed (OCP)** — A new variant should arrive as new code.
+Code that already works and is tested should not need editing to make room.
 
 - Smell: a growing `switch`/`if-else` on a type tag that you touch every time a
   new case appears.
@@ -28,24 +28,24 @@ modification: add behavior by adding code, not by editing tested code.
   when a real second case arrives. Do not pre-build extension points for cases
   that may never exist.
 
-**Liskov Substitution (LSP)** — A subtype must be usable anywhere its base type
-is expected, without surprising the caller.
+**Liskov Substitution (LSP)** — Code written against a base type must
+keep working, with no special cases, when handed any of its subtypes.
 
 - Smell: an override that throws "not supported," weakens a guarantee, or makes
   callers check the concrete type before using it.
 - Guardrail: if a subtype cannot honor the base contract, it is not a subtype —
-  prefer composition over inheritance.
+  have it hold the other object instead of inheriting from it.
 
-**Interface Segregation (ISP)** — Clients should not depend on methods they do
-not use.
+**Interface Segregation (ISP)** — Shape each interface around what one kind
+of caller needs, so a change for one caller leaves the others alone.
 
 - Smell: implementers forced to stub methods they have no use for; a "fat"
   interface that pulls in unrelated dependencies.
 - Guardrail: prefer several small, role-specific interfaces over one broad one.
 
-**Dependency Inversion (DIP)** — High-level policy should not depend on
-low-level detail; both should depend on abstractions. Program to an interface,
-not an implementation.
+**Dependency Inversion (DIP)** — Business rules define the interfaces
+they need, and infrastructure code implements them. The rules never name a
+particular database, client, or SDK.
 
 - Smell: a business rule that imports a concrete database, HTTP client, or
   third-party SDK directly.
@@ -54,7 +54,7 @@ not an implementation.
 
 ### The Dependency Rule
 
-Source-code dependencies must point inward, toward higher-level policy.
+Imports go one way: from the replaceable parts of a system to its rules.
 
 - Inner layers (entities, business rules, use cases) know nothing about outer
   layers (UI, database, frameworks, the web). Outer layers depend on inner ones,
@@ -134,14 +134,14 @@ not a verdict.
 
 ### Design Patterns
 
-The patterns from *Design Patterns* (Gamma, Helm, Johnson, Vlissides, 1994) are a
-shared vocabulary for recurring designs — not a checklist to satisfy. Reach for
-one when you recognize the problem it solves; never restructure working code just
-to name a pattern. Two maxims from the book govern the rest:
+Design patterns are shared names for recurring designs — not a checklist to
+satisfy. Reach for one when you recognize the problem it solves; never
+restructure working code just to name a pattern. Two habits matter more than
+any single pattern:
 
-- **Program to an interface, not an implementation.** Depend on what a
+- **Rely on the contract, not the class behind it.** Depend on what a
   collaborator does, not how it does it — this is DIP at the object level.
-- **Favor object composition over class inheritance.** Use inheritance only for
+- **Build from parts before reaching for a base class.** Use inheritance only for
   genuine is-a substitutability (see LSP); reach for composition and delegation
   for everything else.
 
@@ -153,7 +153,7 @@ Patterns worth knowing by name, and when to reach for each:
 - **Adapter** (structural) — wrap a third-party or legacy interface to match the
   one your code owns. The primary tool for keeping frameworks at the boundary.
 - **Decorator** (structural) — add behavior (caching, logging, retries) without
-  subclassing or editing the wrapped type. Composition over inheritance in action; supports OCP.
+  subclassing or editing the wrapped type. Built from parts, so it supports OCP.
 - **Facade** (structural) — present one simple interface over a complex
   subsystem; useful at module boundaries.
 - **Strategy** (behavioral) — encapsulate interchangeable algorithms or policies

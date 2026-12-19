@@ -38,4 +38,28 @@ for f in package.json package-lock.json; do
 done
 echo "PASS"
 
+echo "Test 5: only listed private notes are served, never book text or other files"
+if command -v node >/dev/null 2>&1 && [ -d "$repo_root/mcp-server/node_modules" ]; then
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  mkdir -p "$tmp/library/notes/deep" "$tmp/library/text"
+  echo "general note" > "$tmp/library/notes/deep/a topic.md"; echo "book text" > "$tmp/library/text/book.md"
+  ask() { # ask <method> <params>
+    printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}' \
+      '{"jsonrpc":"2.0","method":"notifications/initialized"}' "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"$1\",\"params\":$2}" \
+      | CONSTITUTION_LIBRARY="$tmp/library" node "$index" 2>/dev/null | grep '"id":2'
+  }
+  out=$(ask resources/list '{}')
+  case "$out" in *"constitution://library/deep/a%20topic.md"*) ;; *) fail "the note is not listed: $out" ;; esac
+  case "$out" in *book.md*) fail "book text is listed" ;; esac
+  out=$(ask resources/read '{"uri":"constitution://library/deep/a%20topic.md"}')
+  case "$out" in *"general note"*) ;; *) fail "the note was not served: $out" ;; esac
+  for uri in ../text/book.md deep/../../text/book.md %2e%2e/text/book.md; do
+    out=$(ask resources/read "{\"uri\":\"constitution://library/$uri\"}")
+    case "$out" in *"book text"*) fail "$uri reached a file outside the notes" ;; *'"error"'*) ;; *) fail "unexpected answer: $out" ;; esac
+  done
+  echo "PASS"
+else
+  echo "SKIPPED (node or mcp-server/node_modules is missing)"
+fi
+
 echo "ALL TESTS PASSED"

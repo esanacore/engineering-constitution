@@ -9,8 +9,12 @@ else
   ci_annotate() { :; }
 fi
 
+# DEPRECATED (ADR-0011): no repository should carry book or article material.
+# Use scripts/book_library.sh. This script still works and will be removed no
+# sooner than the MINOR release after the one that announced it.
+#
 # Detect drift between dropped book/reference sources and their generated
-# summaries. See KNOWLEDGE_SOURCES.md for the full workflow this supports.
+# summaries. It supported a workflow KNOWLEDGE_SOURCES.md no longer has.
 #
 # This is governance tooling: a silent bug here would let a source go
 # unsummarized without anyone noticing (see constitution TESTING.md,
@@ -36,6 +40,8 @@ usage() {
 Usage:
   check_source_summaries.sh scan [sources-root]
   check_source_summaries.sh record <relative-path> [sources-root]
+
+Deprecated: use book_library.sh (KNOWLEDGE_SOURCES.md).
 
 Description:
   scan    Report which files under <sources-root>/raw are new, changed since

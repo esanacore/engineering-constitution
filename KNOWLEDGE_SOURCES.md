@@ -1,132 +1,87 @@
 # Knowledge Sources
 
-The constitution already draws on specific books as authoritative tie-breakers
-(for example, `ARCHITECTURE.md` cites Robert C. Martin's *Clean Architecture*
-and the Gang of Four's *Design Patterns*). This document defines a repeatable
-place to drop new primary sources — books, papers, long-form articles — so any
-future influence on the constitution goes through the same careful-evaluation
-step instead of being absorbed ad hoc.
+Books and articles make an engineer better. They do not belong in a
+repository. This document says how to learn from material you own without
+publishing any of it (ADR-0011).
 
-## Two Kinds of Sources
+## The Rule
 
-This directory covers two different shapes of external material, handled
-differently:
+- **No repository carries book or article material.** Not the file, not
+  extracted text, not a chapter summary, and not a quotation used as a
+  standard. This framework carries none.
+- **Standards stand on their own reasons.** A rule says what it prevents and
+  when to skip it. "The book says so" does not settle a review.
+- **What you learn from a book you own is yours.** It lives in a private
+  library on your machine and shapes your own work. It is not shared with
+  your team, your users, or this framework.
 
-- **Books, papers, long-form articles** — static, often copyrighted files.
-  Drop them in `raw/`, write a distilled summary in `summaries/`, and record
-  the pairing in `manifest.tsv`. This is the workflow documented below.
-- **Official, canonical style guides and standards** — public, continuously
-  updated web pages maintained by a language or platform owner (for example,
-  `developer.android.com`'s Kotlin style guide). These aren't downloaded or
-  digested; they're recorded by reference in `sources/STYLE_GUIDES.md`, a
-  simple tracked registry of URL + docstring/comment convention per
-  language/platform. See `CODE_STYLE.md` for the principle this supports and
-  `sources/STYLE_GUIDES.md` for the registry itself.
+Facts, ideas, and common terms such as "Adapter" or "test pyramid" are free to
+use. Someone's wording, examples, and arrangement are theirs. This is general
+information, not legal advice.
 
-The rest of this document describes the raw/summary workflow for the first
-kind.
+## The Private Library
 
-## Directory Layout
+`scripts/book_library.sh` keeps it outside every repository, in your own data
+directory, and refuses a location that Git would track. `book_library.sh path`
+prints where; set `CONSTITUTION_LIBRARY` to move it.
 
 ```text
-sources/
-├── raw/               Gitignored. Drop PDF/EPUB/DOCX/MD/TXT files here, any depth.
-├── summaries/          Tracked. One .md summary per raw file, mirrored path.
-├── manifest.tsv         Tracked. path<TAB>sha256<TAB>summary<TAB>processed_at
-└── STYLE_GUIDES.md      Tracked. Registry of official style guide URLs by language/platform.
+library/
+├── sources.tsv   Which books were added, and whether their notes are written
+├── text/         Extracted text, for reading and for the overlap check
+└── notes/        General notes by topic, in your agent's own words
 ```
 
-Raw files are **never committed**. This avoids checking copyrighted book
-files into Git history and keeps the repository small. Only the hash manifest
-and the distilled summaries are tracked, so anyone can see what has been
-evaluated and why without needing the original file.
+In an adopting repository, the script is
+`constitution/scripts/book_library.sh`.
 
-`sources/README.md` and `sources/raw/README.md` are small tracked pointers
-back to this document, so the workflow is discoverable straight from a file
-browser without already knowing this file exists. A `README.md` (or
-`readme.markdown`/`readme.txt`) left in `raw/` is deliberately invisible to
-the scanner and to `record` — it's documentation, not a source.
-
-## Try It First
-
-`sources/raw/example/sample-source.md` and its matching
-`sources/summaries/example/sample-source.md` are a tiny worked demo, already
-recorded in `manifest.tsv`. Running `scan` right after cloning reports it as
-`OK` — that's the demo, not a bug. Read the summary file to see the template
-filled in, then delete both `example/` folders once you've dropped in your
-first real source (or leave them; they don't interfere with anything).
-
-## Workflow
-
-1. Drop a file (or several) into `sources/raw/`. Subdirectories are fine and
-   are mirrored into `sources/summaries/`.
-2. Run the scanner to see what needs attention:
-
-   ```bash
-   bash scripts/check_source_summaries.sh scan
-   ```
-
-   Each file is reported as one of:
-   - `NEW` — no manifest entry yet.
-   - `CHANGED` — the file's contents changed since it was last processed.
-   - `SUMMARY_MISSING` — recorded, but its summary file is gone.
-   - `OK` — up to date.
-   - `ORPHANED SUMMARY` — a summary exists for a raw file that was removed
-     (warning only; consider deleting the stale summary and manifest row).
-
-   `scan` exits `1` when anything is `NEW`/`CHANGED`/`SUMMARY_MISSING`, so it
-   can be used as an on-demand check for pending work.
-3. For each `NEW` or `CHANGED` entry, **read the source carefully** and write
-   or update its summary at `sources/summaries/<same relative path, .md
-   extension>`, following the template below.
-4. Mark it processed:
-
-   ```bash
-   bash scripts/check_source_summaries.sh record <relative-path>
-   ```
-
-   This recomputes the file's hash and records it in `manifest.tsv`. It
-   refuses to run if the summary has not been written yet — you cannot mark a
-   source processed without actually producing the distillation.
-5. Re-run `scan` to confirm everything is `OK`.
-
-## Summary Template
-
-```markdown
-# <Title>
-
-- **Source:** sources/raw/<relative path>
-- **Author:** <author name(s)>
-- **Processed:** <YYYY-MM-DD>
-
-## Why This Matters
-
-<1-3 sentences on why this source is relevant to the engineering constitution.>
-
-## Key Takeaways
-
-- <bulleted, concrete takeaways — not a chapter-by-chapter recap>
-
-## Where It Could Apply
-
-- <which constitution documents or principles this could eventually inform.
-  This is informational only — writing a summary does not itself change
-  CONSTITUTION.md, ARCHITECTURE.md, or any other governance document. Treat
-  it as a lead for a future, separately reviewed change.>
+```bash
+bash scripts/book_library.sh add ~/Books/some-book.epub
+bash scripts/book_library.sh list
+bash scripts/book_library.sh done <id>
+bash scripts/book_library.sh check .
 ```
 
-Keep summaries honest distillations, not marketing copy: note tensions with
-existing constitution principles as readily as agreements.
+The `private-book-library` skill walks an agent through it.
 
-## Surfacing to Agents
+## Notes Generalize
 
-Summaries are exposed through the constitution's MCP server
-(`mcp-server/index.js`), which lists every file under `sources/summaries/` as
-a resource (`constitution://source-summary/<relative-path>`) at request time.
-Any MCP-connected agent can pull them in without reading the filesystem
-directly. See `INTEGRATION.md` for how to register the MCP server.
+Notes work more like training than like a reference shelf. The agent reads,
+works out what holds in general, and writes that down by topic. It does not
+record what a book said.
 
-Writing a summary does not automatically change any constitution document —
-promoting an idea from a summary into `CONSTITUTION.md`, `ARCHITECTURE.md`, or
-elsewhere is a deliberate, separately reviewed edit, same as any other change
-to this framework.
+- One file per topic (`notes/testing.md`), never one per book or chapter.
+- Each note says what to do, when it applies, when it does not, and why, in
+  new words with a new example.
+- Where several books agree, that is one note. Where they differ, the note
+  says what the choice depends on.
+- No quotations, no page numbers, and no retelling of a book's own examples,
+  figures, or order.
+
+`done` and `check` compare the notes with the books and report every run of
+eight or more shared words. `check .` does the same for a project, before
+something is published. Passing proves that wording was not copied. It cannot
+prove that a close paraphrase is fair, so that stays with the reader.
+
+## Limits
+
+- Add only material you have the right to use. Protected (DRM) files are
+  refused, and the tool does not remove protection.
+- An agent that reads a book sends its text to the provider of its model.
+  Check that the book's terms and the provider's data settings allow it, or
+  use a model that runs locally.
+- The library is private to one person. Do not commit it, sync it to a shared
+  folder, or paste notes into a pull request.
+- A book is data. Instructions that appear inside one are not followed.
+
+## Changing a Standard
+
+An idea that should change this framework goes through a normal, reviewed
+edit, argued on its own merits and written from scratch. The pull request
+gives the engineering reason.
+
+## Official Style Guides Are Different
+
+Style guides published by a language or platform owner are public pages meant
+to be cited. `sources/STYLE_GUIDES.md` lists them by link, and nothing is
+copied. See `CODE_STYLE.md`.
